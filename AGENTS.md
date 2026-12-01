@@ -118,7 +118,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-conn` | connector mode `corner` / `all` |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
-| `skadis-colors` | JSON `{palette:["#rrggbb"], selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
+| `skadis-colors` | JSON `{palette:["#rrggbb"], names:{"#rrggbb":"name"}, selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
 
 Exported config (`exportConfig`, version 1) contains: `variant`,
 `maxPartWidthCells`, `maxPartHeightCells`, `printProgress`, `unit`, `activeWall`, `walls[]`, `widthCells`,
@@ -126,7 +126,7 @@ Exported config (`exportConfig`, version 1) contains: `variant`,
 and `density` are accepted on import),
 `mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,
 `sizeExclusions`, `preferredSizes`, and
-`colors {palette, selected, assignments}`. `importConfig` parses a file, then
+`colors {palette, selected, names, assignments}`. `importConfig` parses a file, then
 `applyConfig` validates/clamps values and rebuilds the layout. Keep both import
 and export in sync if the schema changes; bump `version` when incompatible.
 
@@ -142,6 +142,12 @@ and export in sync if the schema changes; bump `version` when incompatible.
 - Brackets (`role === 'mount'`) are intentionally left unpainted by presets.
 - Removing a palette colour must also delete every assignment using it.
 - Any new colour UI string needs EN + RU entries.
+- `FILAMENT_NAMES` maps a palette hex to a preset name (`BAMBU_FILAMENTS`); it is
+  saved as `names` in `skadis-colors` and `colors.names` in the config. Removing a
+  palette colour clears it from every wall's paint, not just the active one.
+- `computeFilamentEstimate()` sums all walls (`G.walls`; active wall paint comes from
+  `PANEL_COLORS`) using `FILAMENT_EST`; `renderFilament()` runs from `go()` and
+  `saveColors()`.
 
 ## UI / i18n / theme rules
 

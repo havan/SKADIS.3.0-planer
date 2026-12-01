@@ -21,6 +21,7 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
 - 🆕 **Imperial / metric input** — type the board size in millimetres or inches; it is rounded to the nearest 40mm cell and the difference is shown
 - 🆕 **Wall sections** — plan several wall areas in one project; totals, print list and catalog combine them
+- 🆕 **Filament estimate** — grams and spools per painted colour; Bambu Lab filament presets for the palette
 - 🆕 **Print tracking** — mark each plate as sent to the printer or printed; progress shows in the print list and on the board
 - 🆕 **Connector modes & tooltips** — connectors are placed only where the model has sockets; choose *Corners only* or *All points*; hover mount points and connectors on the board for details
 
@@ -59,6 +60,10 @@ The layout always works in 40mm SKADIS cells. Use the **mm / in** toggle next to
 ### Print tracking 🆕
 
 Every row in the **Print list** has one numbered chip per plate (per part, or per connector sheet). Click a chip to mark plates 1…n as **sent to the printer**, click again to mark them **printed**; clicking a printed chip sets the printed count back to it. **Shift-click** changes only that plate. The bar above the list sums up all plates, and the board marks the matching panels green (printed ✓) or orange (sent →). Plates map to panels in board order across all wall sections. **reset** clears all progress. Progress is saved in the browser and in the exported config.
+
+### Filament estimate & Bambu presets 🆕
+
+**Total** shows a rough filament weight and spool count for all walls: about 4.8 g per 40×40 mm module cell, 1.5 g per connector and 11 g per bracket + distance connector, plus 10% waste. In **Filament colors**, the breakdown under the canvas lists grams, part count and 1 kg spools per painted colour. Unpainted panels and all connectors are listed together as *not painted*. Type in the **Bambu Lab filament…** box to add a named Bambu preset (PLA Basic, PLA Matte, PETG HF, ABS) to the palette.
 
 ### Max part size 🆕
 

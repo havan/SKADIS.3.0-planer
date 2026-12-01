@@ -110,6 +110,11 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .cfgbtn:hover{border-color:var(--acc);color:var(--acc)}
 .cfgbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fil-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);padding:3px 0}
+.fil-sw{width:12px;height:12px;border-radius:2px;border:1px solid var(--b2);flex-shrink:0}
+.fil-sw.none{background:repeating-linear-gradient(45deg,var(--s3) 0 3px,transparent 3px 6px)}
+.fil-g{font-family:var(--mono);color:var(--t1);min-width:58px;text-align:right}
+.fil-sp{font-family:var(--mono);color:var(--acc2);white-space:nowrap;margin-left:auto}
 .swatch{position:relative;width:28px;height:28px;border-radius:5px;border:1px solid var(--b2);cursor:pointer;transition:outline .1s}
 .swatch.on{outline:2px solid var(--acc);outline-offset:2px}
 .swdel{position:absolute;top:-7px;right:-7px;width:15px;height:15px;border-radius:50%;background:var(--s1);border:1px solid var(--b1);color:var(--t2);font-size:11px;line-height:13px;text-align:center;font-family:var(--sans)}
@@ -297,6 +302,8 @@ canvas{display:block}
       <div class="sc"><div class="sv" id="st2">—</div><div class="sl" data-i18n="modules">Modules</div></div>
       <div class="sc"><div class="sv" id="st3">—</div><div class="sl" data-i18n="connectors">Connectors</div></div>
       <div class="sc"><div class="sv" id="st4">—</div><div class="sl" data-i18n="brackets">Brackets</div></div>
+      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st7">—</div><div class="sl" data-i18n="filament">Filament</div></div>
+      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st8">—</div><div class="sl" data-i18n="spools">Spools</div></div>
     </div>
     <div style="font-size:11px;color:var(--t3);margin-top:7px;padding:5px 8px;background:var(--bg);border:1px solid var(--b1);border-radius:4px">
       ⚑ <span id="st5">—</span> <span id="mountPtsLabel">mount points</span> · <span id="st6">—</span>
@@ -382,12 +389,15 @@ canvas{display:block}
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">
         <input type="color" id="newColor" value="#e55c25" style="width:38px;height:30px;padding:1px;background:var(--s3);border:1px solid var(--b1);border-radius:4px;cursor:pointer">
         <button class="cfgbtn" style="flex:0 0 auto" onclick="addFilamentColor()" data-i18n="addColor">Add color</button>
+        <input type="text" id="bambuPick" list="bambuList" data-i18n-ph="bambuPlaceholder" placeholder="Bambu Lab filament…" onchange="addBambuColor()" onkeydown="if(event.key==='Enter')addBambuColor()" style="width:210px;height:30px;background:var(--s3);border:1px solid var(--b1);border-radius:4px;padding:0 8px;color:var(--t1);font-family:var(--sans);font-size:12px">
+        <datalist id="bambuList"></datalist>
         <button class="cfgbtn" id="eraseBtn" style="flex:0 0 auto" onclick="toggleErase()" data-i18n="erase">Erase</button>
         <button class="cfgbtn" style="flex:0 0 auto" onclick="clearModuleColors()" data-i18n="clearPaint">Clear paint</button>
         <span id="curColorWrap" style="font-family:var(--mono);font-size:11px;color:var(--t2);margin-left:auto"><span class="curcolor" id="curColor"></span><span id="curColorHex"></span></span>
       </div>
       <div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:8px" data-i18n="paintHint">Pick a filament color, then click or drag over panels to paint them.</div>
       <canvas id="cvcolor"></canvas>
+      <div id="filamentBreakdown" style="margin:10px 0 4px;padding:8px 10px;background:var(--bg);border:1px solid var(--b1);border-radius:5px"></div>
       <div class="legrow">
         <div class="leg"><div class="ld" style="background:var(--cf);border:1px solid var(--cb)"></div><span data-i18n="legCorner">Corner module</span></div>
         <div class="leg"><div class="ld" style="background:var(--tf);border:1px solid var(--tb)"></div><span data-i18n="legTopbot">Top/bot module</span></div>
@@ -457,6 +467,13 @@ const I18N = {
     tabColor:'Filament colors', colorView:'Filament plan',
     addColor:'Add color', erase:'Erase', clearPaint:'Clear paint',
     paintHint:'Pick a filament color, then click or drag over panels to paint them.',
+    filament:'Filament', spools:'Spools', unitG:'g', unitKg:'kg',
+    filamentHint:'Rough estimate for all walls: about 4.8 g per 40×40 mm module cell, 1.5 g per connector and 11 g per bracket + distance connector, plus 10% waste. Spools are counted per painted colour (1 kg each); see the Filament colors tab.',
+    filamentByColor:'Filament by colour (all walls, incl. 10% waste)',
+    filamentUnpainted:'not painted · incl. connectors',
+    filamentParts:n=>`${n} part${n===1?'':'s'}`,
+    spoolNeed:n=>`${n} spool${n===1?'':'s'}`,
+    bambuPlaceholder:'Bambu Lab filament…',
     clearPaintConfirm:'Clear all panel colors?',
     delColor:'Remove this color',
     presets:'Presets', presetGradient:'Gradient', presetRings:'Rings',
@@ -557,6 +574,13 @@ const I18N = {
     tabColor:'Цвета филамента', colorView:'План филамента',
     addColor:'Добавить цвет', erase:'Ластик', clearPaint:'Очистить покраску',
     paintHint:'Выберите цвет филамента и кликайте или проводите по панелям, чтобы покрасить их.',
+    filament:'Филамент', spools:'Катушки', unitG:'г', unitKg:'кг',
+    filamentHint:'Примерная оценка для всех стен: около 4,8 г на ячейку модуля 40×40 мм, 1,5 г на коннектор и 11 г на кронштейн с дистанционным коннектором, плюс 10% запаса. Катушки считаются по каждому цвету покраски (по 1 кг); см. вкладку «Цвета филамента».',
+    filamentByColor:'Филамент по цветам (все стены, с запасом 10%)',
+    filamentUnpainted:'не покрашено · вкл. коннекторы',
+    filamentParts:n=>`деталей: ${n}`,
+    spoolNeed:n=>`кат.: ${n}`,
+    bambuPlaceholder:'Филамент Bambu Lab…',
     clearPaintConfirm:'Очистить все цвета панелей?',
     delColor:'Удалить этот цвет',
     presets:'Пресеты', presetGradient:'Градиент', presetRings:'Кольца',
@@ -637,6 +661,7 @@ function applyI18n() {
     const val = t(key);
     if (val !== undefined) el.textContent = val;
   });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.getElementById('langbtn').textContent = LANG === 'en' ? 'RU' : 'EN';
 }
 
@@ -1137,6 +1162,7 @@ let PREF_SIZES = new Set();
 const DEFAULT_PALETTE = ['#e55c25','#e8e6e0','#1a1a1a','#8a8880','#c0392b','#30783a','#2c5090','#d4a017'];
 let FILAMENT_PALETTE = [...DEFAULT_PALETTE];
 let PANEL_COLORS = {};          // key "role|x,y,wCxhC" -> "#rrggbb"
+let FILAMENT_NAMES = {};        // "#rrggbb" -> filament name (Bambu presets)
 let PAINT_COLOR = DEFAULT_PALETTE[0];
 let ERASE_MODE = false;
 let COLOR_HOVER = -1;
@@ -1153,16 +1179,28 @@ function colorKey(m){
 function saveColors(){
   localStorage.setItem('skadis-colors', JSON.stringify({
     palette: FILAMENT_PALETTE,
+    names: FILAMENT_NAMES,
     paint: PANEL_COLORS,
     selected: PAINT_COLOR
   }));
   persistActiveWall();
+  renderFilament();
+}
+function cleanFilamentNames(names){
+  const out = {};
+  if (names && typeof names === 'object' && !Array.isArray(names)) {
+    for (const [k, v] of Object.entries(names)) {
+      if (isHexColor(k) && typeof v === 'string' && v.trim()) out[k.toLowerCase()] = v.trim().slice(0, 60);
+    }
+  }
+  return out;
 }
 function loadColors(){
   try {
     const saved = JSON.parse(localStorage.getItem('skadis-colors') || 'null') || {};
     const pal = Array.isArray(saved.palette) ? saved.palette.filter(isHexColor).map(c => c.toLowerCase()) : [];
     FILAMENT_PALETTE = pal.length ? [...new Set(pal)] : [...DEFAULT_PALETTE];
+    FILAMENT_NAMES = cleanFilamentNames(saved.names);
     PANEL_COLORS = {};
     if (saved.paint && typeof saved.paint === 'object' && !Array.isArray(saved.paint)) {
       for (const [k, v] of Object.entries(saved.paint)) {
@@ -2229,7 +2267,7 @@ function renderPalette(){
   const el = document.getElementById('palette');
   if (!el) return;
   el.innerHTML = FILAMENT_PALETTE.map(hex =>
-    `<div class="swatch${!ERASE_MODE && hex === PAINT_COLOR ? ' on' : ''}" style="background:${hex}" title="${hex}" onclick="selectColor('${hex}')">` +
+    `<div class="swatch${!ERASE_MODE && hex === PAINT_COLOR ? ' on' : ''}" style="background:${hex}" title="${colorLabel(hex)}" onclick="selectColor('${hex}')">` +
     `<span class="swdel" title="${t('delColor')}" onclick="event.stopPropagation();removeFilamentColor('${hex}')">×</span></div>`
   ).join('');
 
@@ -2241,7 +2279,116 @@ function renderPalette(){
     cc.style.borderStyle = ERASE_MODE ? 'dashed' : 'solid';
   }
   const ch = document.getElementById('curColorHex');
-  if (ch) ch.textContent = ERASE_MODE ? t('erase') : PAINT_COLOR.toUpperCase();
+  if (ch) ch.textContent = ERASE_MODE ? t('erase') : colorLabel(PAINT_COLOR);
+  renderFilament();
+}
+
+function colorLabel(hex){
+  return FILAMENT_NAMES[hex] ? `${FILAMENT_NAMES[hex]} · ${hex.toUpperCase()}` : hex.toUpperCase();
+}
+
+// Bambu Lab filament presets (name + approximate colour), from lekogm's fork.
+const BAMBU_FILAMENTS = [
+  ['PLA Basic','Jade White','#FFFFFF'],['PLA Basic','Beige','#F7E6DE'],['PLA Basic','Gold','#E4BD68'],['PLA Basic','Silver','#A6A9AA'],
+  ['PLA Basic','Gray','#8E9089'],['PLA Basic','Bronze','#847D48'],['PLA Basic','Brown','#9D432C'],['PLA Basic','Cocoa Brown','#6F5034'],
+  ['PLA Basic','Maroon Red','#9D2235'],['PLA Basic','Red','#C12E1F'],['PLA Basic','Magenta','#EC008C'],['PLA Basic','Pink','#F55A74'],
+  ['PLA Basic','Hot Pink','#F5547C'],['PLA Basic','Orange','#FF6A13'],['PLA Basic','Pumpkin Orange','#FF9016'],['PLA Basic','Sunflower Yellow','#FEC600'],
+  ['PLA Basic','Yellow','#F4EE2A'],['PLA Basic','Bright Green','#BECF00'],['PLA Basic','Bambu Green','#00AE42'],['PLA Basic','Mistletoe Green','#3F8E43'],
+  ['PLA Basic','Turquoise','#00B1B7'],['PLA Basic','Cyan','#0086D6'],['PLA Basic','Blue','#0A2989'],['PLA Basic','Cobalt Blue','#0056B8'],
+  ['PLA Basic','Purple','#5E43B7'],['PLA Basic','Indigo Purple','#482960'],['PLA Basic','Blue Gray','#5B6579'],['PLA Basic','Light Gray','#D1D3D5'],
+  ['PLA Basic','Dark Gray','#545454'],['PLA Basic','Black','#000000'],
+  ['PLA Matte','Ivory White','#FFFFFF'],['PLA Matte','Bone White','#CBC6B8'],['PLA Matte','Latte Brown','#D3B7A7'],['PLA Matte','Caramel','#AE835B'],
+  ['PLA Matte','Terracotta','#B15533'],['PLA Matte','Desert Tan','#E8DBB7'],['PLA Matte','Ash Gray','#9B9EA0'],['PLA Matte','Nardo Gray','#757575'],
+  ['PLA Matte','Lilac Purple','#AE96D4'],['PLA Matte','Sakura Pink','#E8AFCF'],['PLA Matte','Plum','#950051'],['PLA Matte','Mandarin Orange','#F99963'],
+  ['PLA Matte','Lemon Yellow','#F7D959'],['PLA Matte','Scarlet Red','#DE4343'],['PLA Matte','Dark Red','#BB3D43'],['PLA Matte','Dark Brown','#7D6556'],
+  ['PLA Matte','Dark Chocolate','#4D3324'],['PLA Matte','Dark Green','#68724D'],['PLA Matte','Apple Green','#C2E189'],['PLA Matte','Grass Green','#61C680'],
+  ['PLA Matte','Ice Blue','#A3D8E1'],['PLA Matte','Sky Blue','#56B7E6'],['PLA Matte','Marine Blue','#0078BF'],['PLA Matte','Dark Blue','#042F56'],
+  ['PLA Matte','Charcoal','#000000'],
+  ['PETG HF','Yellow','#FFD00B'],['PETG HF','Orange','#F75403'],['PETG HF','Green','#00AE42'],['PETG HF','Red','#EB3A3A'],
+  ['PETG HF','Blue','#002E96'],['PETG HF','Black','#000000'],['PETG HF','White','#FFFFFF'],['PETG HF','Cream','#F9DFB9'],
+  ['PETG HF','Lime Green','#6EE53C'],['PETG HF','Forest Green','#39541A'],['PETG HF','Lake Blue','#1F79E5'],['PETG HF','Peanut Brown','#875718'],
+  ['PETG HF','Gray','#ADB1B2'],['PETG HF','Dark Gray','#515151'],
+  ['ABS','Olive','#789D4A'],['ABS','Tangerine Yellow','#FFC72C'],['ABS','Azure','#489FDF'],['ABS','Navy Blue','#0C2340'],
+  ['ABS','White','#FFFFFF'],['ABS','Silver','#87909A'],['ABS','Red','#D32941'],['ABS','Orange','#FF6A13'],
+  ['ABS','Bambu Green','#00AE42'],['ABS','Blue','#0A2CA5'],['ABS','Purple','#AF1685'],['ABS','Black','#000000'],
+].map(([material, name, hex]) => ({label: `${material} ${name}`, hex: hex.toLowerCase()}));
+
+function renderBambuList(){
+  const dl = document.getElementById('bambuList');
+  if (dl && !dl.children.length) {
+    dl.innerHTML = BAMBU_FILAMENTS.map(p => `<option value="${p.label}">${p.hex.toUpperCase()}</option>`).join('');
+  }
+}
+
+// The palette is keyed by hex, so picking a preset whose colour is already
+// in the palette just names that swatch.
+function addBambuColor(){
+  const inp = document.getElementById('bambuPick');
+  if (!inp) return;
+  const q = inp.value.trim().toLowerCase();
+  const p = BAMBU_FILAMENTS.find(f => f.label.toLowerCase() === q);
+  if (!p) return;
+  if (!FILAMENT_PALETTE.includes(p.hex)) FILAMENT_PALETTE.push(p.hex);
+  FILAMENT_NAMES[p.hex] = p.label;
+  PAINT_COLOR = p.hex;
+  ERASE_MODE = false;
+  inp.value = '';
+  saveColors();
+  renderPalette();
+  drawColorView();
+}
+
+// ── Filament estimate ──
+// Rough PLA/PETG weights (from lekogm's fork); tune after weighing real prints.
+const FILAMENT_EST = {moduleCellG:4.8, connectorG:1.5, bracketG:7, spacerG:4, wastePct:10, spoolG:1000};
+
+// Grams per colour across all walls. Panels use their own paint; unpainted
+// panels, brackets and all connectors share one "not painted" bucket ('').
+function computeFilamentEstimate(){
+  if (!G || !G.walls) return null;
+  const waste = 1 + FILAMENT_EST.wastePct / 100;
+  const by = new Map();
+  const add = (color, grams, parts) => {
+    const e = by.get(color) || {color, grams:0, parts:0};
+    e.grams += grams * waste; e.parts += parts;
+    by.set(color, e);
+  };
+  G.walls.forEach((d, i) => {
+    const paint = i === ACTIVE_WALL ? PANEL_COLORS : (d.wall.paint || {});
+    for (const m of d.lay.mods) {
+      const g = m.role === 'mount'
+        ? FILAMENT_EST.bracketG + FILAMENT_EST.spacerG
+        : m.wC * m.hC * FILAMENT_EST.moduleCellG;
+      add(paint[colorKey(m)] || '', g, m.role === 'mount' ? 2 : 1);
+    }
+  });
+  if (G.bom.connCnt) add('', G.bom.connCnt * FILAMENT_EST.connectorG, G.bom.connCnt);
+  const colors = [...by.values()]
+    .map(e => ({...e, spools: Math.ceil(e.grams / FILAMENT_EST.spoolG)}))
+    .sort((a, b) => (a.color === '') - (b.color === '') || b.grams - a.grams);
+  const totalG = colors.reduce((a, e) => a + e.grams, 0);
+  return {colors, totalG, spools: colors.reduce((a, e) => a + e.spools, 0)};
+}
+
+function fmtGrams(g){
+  return g < 1000 ? `${Math.round(g)} ${t('unitG')}` : `${trimNum(g / 1000, 2)} ${t('unitKg')}`;
+}
+
+function renderFilament(){
+  const est = computeFilamentEstimate();
+  if (!est) return;
+  const st7 = document.getElementById('st7'), st8 = document.getElementById('st8');
+  if (st7) st7.textContent = fmtGrams(est.totalG);
+  if (st8) st8.textContent = est.spools;
+  const el = document.getElementById('filamentBreakdown');
+  if (!el) return;
+  el.innerHTML = `<div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">${t('filamentByColor')}</div>` +
+    est.colors.map(e =>
+      `<div class="fil-row"><span class="fil-sw${e.color ? '' : ' none'}" style="${e.color ? `background:${e.color}` : ''}"></span>` +
+      `<span class="fil-g">${fmtGrams(e.grams)}</span>` +
+      `<span>${e.color ? colorLabel(e.color) : t('filamentUnpainted')} · ${t('filamentParts', e.parts)}</span>` +
+      `<span class="fil-sp">${t('spoolNeed', e.spools)}</span></div>`
+    ).join('');
 }
 
 function selectColor(hex){
@@ -2272,8 +2419,14 @@ function removeFilamentColor(hex){
   for (const [k, v] of Object.entries(PANEL_COLORS)) {
     if (v === hex) delete PANEL_COLORS[k];
   }
+  // Other wall sections may use the colour too.
+  for (const w of WALLS) {
+    for (const [k, v] of Object.entries(w.paint || {})) if (v === hex) delete w.paint[k];
+  }
+  delete FILAMENT_NAMES[hex];
   if (PAINT_COLOR === hex) PAINT_COLOR = FILAMENT_PALETTE[0];
   saveColors();
+  if (WALLS.length > 1) go();
   renderPalette();
   drawColorView();
 }
@@ -2505,6 +2658,7 @@ function exportConfig() {
   cfg.colors = {
     palette: [...FILAMENT_PALETTE],
     selected: PAINT_COLOR,
+    names: {...FILAMENT_NAMES},
     assignments: {...PANEL_COLORS}
   };
   // All wall sections (the top-level size/exclusion/paint fields above are
@@ -2615,6 +2769,7 @@ function applyConfig(cfg) {
   const cc = (cfg.colors && typeof cfg.colors === 'object' && !Array.isArray(cfg.colors)) ? cfg.colors : {};
   const pal = Array.isArray(cc.palette) ? cc.palette.filter(isHexColor).map(c => c.toLowerCase()) : [];
   FILAMENT_PALETTE = pal.length ? [...new Set(pal)] : [...DEFAULT_PALETTE];
+  FILAMENT_NAMES = cleanFilamentNames(cc.names);
   PANEL_COLORS = {};
   if (cc.assignments && typeof cc.assignments === 'object' && !Array.isArray(cc.assignments)) {
     for (const [k, v] of Object.entries(cc.assignments)) {
@@ -3538,6 +3693,7 @@ function go(){
   document.getElementById('totalTitle').textContent = WALLS.length > 1 ? t('totalWalls', WALLS.length) : t('total');
   const area=WALLS.reduce((a,w)=>a+w.wC*S*w.hC*S,0);
   document.getElementById('st6').textContent=fmtArea(area);
+  renderFilament();
 
   if(document.getElementById('vmount').classList.contains('on')) drawMount(wC,hC,lay,pts);
   if(document.getElementById('vcat').classList.contains('on'))   renderCatalog(b,allPts,allLay);
@@ -3579,6 +3735,7 @@ loadSizeExclusions();
 loadPrefSizes();
 loadColors();
 loadPrintProgress();
+renderBambuList();
 UNIT = detectUnit();
 // rowsv.max is still the HTML default here; widen it so the saved value
 // isn't clamped before go() computes the real limit for this height.
