@@ -70,6 +70,9 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .var-btn{flex:1;font-family:var(--mono);font-size:12px;background:none;border:none;border-radius:3px;padding:6px 8px;color:var(--t3);cursor:pointer;transition:all .12s}
 .var-btn:hover{color:var(--t2)}
 .var-btn.on{background:var(--s3);color:var(--acc);border:1px solid var(--b2)}
+.bed-btn{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;padding:5px 3px;font-size:11px}
+.bed-btn .var-bed{font-size:9px;opacity:.65;letter-spacing:0}
+.bed-btn.on .var-bed{opacity:.85}
 .density-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:2px;padding:0 1px}
 .szsec{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 4px}
 .szchips{display:flex;flex-wrap:wrap;gap:4px}
@@ -183,13 +186,18 @@ canvas{display:block}
 <aside>
   <div class="sc-controls">
   <div class="panel">
-    <div class="ptitle" data-i18n="variant">Module set</div>
+    <div class="ptitle" data-i18n="variant">Printer bed size</div>
     <div class="var-seg">
-      <button class="var-btn on" onclick="setVariant('mini')" id="vb-mini">Mini</button>
-      <button class="var-btn"    onclick="setVariant('standard')" id="vb-standard">Standard</button>
-      <button class="var-btn"    onclick="setVariant('xl')" id="vb-xl">XL</button>
+      <button class="var-btn bed-btn on" onclick="setVariant('mini')" id="vb-mini"><span data-i18n="bedMini">Mini</span><span class="var-bed">~180×180</span></button>
+      <button class="var-btn bed-btn"    onclick="setVariant('standard')" id="vb-standard"><span data-i18n="bedStd">Standard</span><span class="var-bed">~256×256</span></button>
+      <button class="var-btn bed-btn"    onclick="setVariant('xl')" id="vb-xl"><span data-i18n="bedXl">XL</span><span class="var-bed">~350×350</span></button>
     </div>
-    <div class="shint" id="varHint"></div>
+    <div class="shint" id="varHint" style="padding-left:0;margin-top:6px"></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="partSize">Max part size</span><span class="info" data-tip="partSizeHint">i</span></div>
+    <div class="srow"><label data-i18n="width">Width</label><input type="range" id="mws" min="1" max="4" value="4" oninput="onMaxPartChange()"><div class="vbadge" id="mwv">—</div></div>
+    <div class="srow"><label data-i18n="height">Height</label><input type="range" id="mhs" min="1" max="4" value="4" oninput="onMaxPartChange()"><div class="vbadge" id="mhv">—</div></div>
   </div>
   <div class="panel">
     <div class="ptitle" data-i18n="boardSize">Board size</div>
@@ -353,8 +361,11 @@ let LANG = 'en';
 const I18N = {
   en: {
     subtitle:'Planner · Model by AdamKozakGrafika', boardSize:'Board size',
-    variant:'Module set',
-    varHints:['Up to 160mm modules (4×4 cells). Mini print bed.','Up to 240mm modules (6×6 cells). Standard print bed.','Up to 320mm modules (8×8 cells). XL print bed.'],
+    variant:'Printer bed size',
+    bedMini:'Mini', bedStd:'Standard', bedXl:'XL',
+    varHints:['A1 mini class. Modules up to 160mm (mini_comp.3mf).','P1S / X1 / A1 class. Modules up to 240mm (standard_comp.3mf).','Large beds. Modules up to 320mm (XL_comp.3mf).'],
+    partSize:'Max part size',
+    partSizeHint:'Largest module the layout may use, per axis. Lower it if your bed is smaller than the set is made for (e.g. a shallow bed) or if you prefer more, smaller parts. Width also limits top/bottom modules, height limits side modules.',
     width:'Width', height:'Height', mountDensity:'Mount density',
     kbdTitle:'Resize the board',
     densH:'Horiz.', densV:'Rows', rowsVUnit:n=>`${n} ${n===1?'row':'rows'}`,
@@ -435,8 +446,11 @@ const I18N = {
   },
   ru: {
     subtitle:'Планировщик · Модель от AdamKozakGrafika', boardSize:'Размеры доски',
-    variant:'Набор модулей',
-    varHints:['Модули до 160 мм (4×4 ячеек). Печатный стол Mini.','Модули до 240 мм (6×6 ячеек). Стандартный печатный стол.','Модули до 320 мм (8×8 ячеек). Печатный стол XL.'],
+    variant:'Размер стола печати',
+    bedMini:'Мини', bedStd:'Стандарт', bedXl:'XL',
+    varHints:['Класс A1 mini. Модули до 160 мм (mini_comp.3mf).','Класс P1S / X1 / A1. Модули до 240 мм (standard_comp.3mf).','Большие столы. Модули до 320 мм (XL_comp.3mf).'],
+    partSize:'Макс. размер детали',
+    partSizeHint:'Самый большой модуль, который может использовать раскладка, по каждой оси. Уменьшите, если ваш стол меньше, чем рассчитан набор (например, неглубокий стол), или если хотите больше деталей поменьше. Ширина ограничивает и модули верх/низ, высота — боковые модули.',
     width:'Ширина', height:'Высота', mountDensity:'Плотность крепления',
     kbdTitle:'Изменить размер доски',
     densH:'Гориз.', densV:'Ряды', rowsVUnit:n=>`${n} ${pluralRu(n,'ряд','ряда','рядов')}`,
@@ -625,7 +639,9 @@ let _variantInitialized = false;
 function setVariant(key) {
   const prev = VARK;
   VARK = key;
+  const prevMax = MAX;
   MAX = VARIANTS[key].max;
+  syncMaxPartSliders(_variantInitialized && prev !== key ? prevMax : null);
   localStorage.setItem('skadis-variant', VARK);
   ['mini','standard','xl'].forEach(k => document.getElementById('vb-' + k).classList.toggle('on', k === key));
   document.getElementById('varHint').textContent = t('varHints')[{mini:0,standard:1,xl:2}[key]];
@@ -634,6 +650,28 @@ function setVariant(key) {
     saveExclusions();
   }
   _variantInitialized = true;
+  go();
+}
+
+// Keep the max-part sliders within the selected set. When the bed changes and
+// a slider sat at the old set's maximum, it follows to the new maximum.
+function syncMaxPartSliders(prevMax) {
+  const mws = document.getElementById('mws'), mhs = document.getElementById('mhs');
+  let w = +mws.value || MAX, h = +mhs.value || MAX;
+  if (prevMax != null) {
+    if (w >= prevMax) w = MAX;
+    if (h >= prevMax) h = MAX;
+  }
+  mws.max = MAX; mhs.max = MAX;
+  MAX_W = Math.max(1, Math.min(MAX, w));
+  MAX_H = Math.max(1, Math.min(MAX, h));
+  mws.value = MAX_W; mhs.value = MAX_H;
+  localStorage.setItem('skadis-max-w', MAX_W);
+  localStorage.setItem('skadis-max-h', MAX_H);
+}
+
+function onMaxPartChange() {
+  syncMaxPartSliders(null);
   go();
 }
 
@@ -647,7 +685,9 @@ function resetExclAndGo() {
 // CONFIG
 // ═══════════════════════════════════════════════════════════════
 const S = 40; // mm per cell
-let MAX = 4;  // max cells per module — updated by setVariant()
+let MAX = 4;  // max cells per module in the selected set — updated by setVariant()
+let MAX_W = 4; // user max part width in cells (≤ MAX): column sizes, top/bottom modules
+let MAX_H = 4; // user max part height in cells (≤ MAX): row sizes, side modules
 let VARK = 'mini'; // current variant key
 
 const DENS = [
@@ -938,7 +978,7 @@ function prefDimsForAxis(axis) {
   for (const k of PREF_SIZES) {
     const [role, dim] = k.split('|');
     const [w, h] = dim.split('x').map(Number);
-    if (w > MAX || h > MAX) continue;
+    if (w > MAX_W || h > MAX_H) continue;
     if (axis === 'col') {
       if (role === 'std' || role === 'topbot') dims.add(w);
     } else {
@@ -1034,6 +1074,7 @@ function pickBounds(total, gap, axis = 'col') {
   const inner = total - 2;
   if (inner <= 0) return [0, total];
 
+  const axisMax = axis === 'col' ? MAX_W : MAX_H;
   const prefDims = prefDimsForAxis(axis);
   const pref = [...prefDims];
   // Density is a soft limit when priorities are set: a 200mm panel needs a
@@ -1061,8 +1102,8 @@ function pickBounds(total, gap, axis = 'col') {
       let pieces = k - 1; // mount cells
       let maxPanel = 0;
       for (const s of sizes) {
-        pieces += Math.ceil(s / MAX);
-        maxPanel = Math.max(maxPanel, Math.min(s, MAX));
+        pieces += Math.ceil(s / axisMax);
+        maxPanel = Math.max(maxPanel, Math.min(s, axisMax));
       }
       let missing = 0;
       for (const d of prefDims) if (!sizes.includes(d)) missing++;
@@ -1235,14 +1276,15 @@ function prefUnmet(colSet, rowSet) {
 }
 
 function bestAxisMasks(spans) {
-  const limit = 1 << MAX;
+  const colLimit = 1 << MAX_W, rowLimit = 1 << MAX_H;
+  const limit = Math.max(colLimit, rowLimit);
   const cols = [], rows = [];
   for (let mask = 1; mask < limit; mask++) {
     if (!(mask & 1)) continue;
     const allowed = maskSizes(mask);
 
     // Column set is used for center columns and top/bottom module widths.
-    if (!allowed.some(s => EXCL_SIZES.has(sizeKey('topbot', s, 1)))) {
+    if (mask < colLimit && !allowed.some(s => EXCL_SIZES.has(sizeKey('topbot', s, 1)))) {
       const colCost = costForSpans(spans.col, allowed);
       const topCost = costForSpans(spans.top, allowed);
       const botCost = costForSpans(spans.bot, allowed);
@@ -1251,7 +1293,7 @@ function bestAxisMasks(spans) {
       }
     }
     // Row set is used for center rows and left/right module heights.
-    if (!allowed.some(s => EXCL_SIZES.has(sizeKey('side', 1, s)))) {
+    if (mask < rowLimit && !allowed.some(s => EXCL_SIZES.has(sizeKey('side', 1, s)))) {
       const rowCost = costForSpans(spans.row, allowed);
       const leftCost = costForSpans(spans.left, allowed);
       const rightCost = costForSpans(spans.right, allowed);
@@ -1820,12 +1862,12 @@ function renderSizeExclusions(lay) {
   // Every size available for the current module set, so a size can be starred
   // even when the current layout does not use it yet.
   const groups = {std:[], topbot:[], side:[]};
-  for (let w = 1; w <= MAX; w++) for (let h = 1; h <= MAX; h++) {
+  for (let w = 1; w <= MAX_W; w++) for (let h = 1; h <= MAX_H; h++) {
     if (w === 1 && h === 1) continue;
     groups.std.push({wc:w, hc:h});
   }
-  for (let w = 2; w <= MAX; w++) groups.topbot.push({wc:w, hc:1});
-  for (let h = 2; h <= MAX; h++) groups.side.push({wc:1, hc:h});
+  for (let w = 2; w <= MAX_W; w++) groups.topbot.push({wc:w, hc:1});
+  for (let h = 2; h <= MAX_H; h++) groups.side.push({wc:1, hc:h});
 
   const labels = {std:t('szCenter'), topbot:t('szTopbot'), side:t('szSide')};
   let h = '';
@@ -2130,6 +2172,8 @@ function exportConfig() {
     version: 1,
     savedAt: new Date().toISOString(),
     variant: VARK,
+    maxPartWidthCells: MAX_W,
+    maxPartHeightCells: MAX_H,
     widthCells: +wsEl.value,
     heightCells: +hsEl.value,
     gapH: +gaphEl.value,
@@ -2211,6 +2255,9 @@ function applyConfig(cfg) {
   wsEl.value = width;
   hsEl.value = height;
   gaphEl.value = gapH;
+  if (cfg.maxPartWidthCells != null) document.getElementById('mws').value = toInt(cfg.maxPartWidthCells, 1, MAX, MAX);
+  if (cfg.maxPartHeightCells != null) document.getElementById('mhs').value = toInt(cfg.maxPartHeightCells, 1, MAX, MAX);
+  syncMaxPartSliders(null);
 
   const me = (cfg.mountExclusions && typeof cfg.mountExclusions === 'object') ? cfg.mountExclusions : {};
   const numList = v => Array.isArray(v)
@@ -2913,6 +2960,8 @@ function go(){
   document.getElementById('wh').textContent=`${wC} ${t('cells')} · ${fmt(wC*S)}`;
   document.getElementById('hh').textContent=`${hC} ${t('cells')} · ${fmt(hC*S)}`;
   document.getElementById('ghv').textContent=`${gapH*S} ${t('mm')}`;
+  document.getElementById('mwv').textContent=`${MAX_W*S} ${t('mm')}`;
+  document.getElementById('mhv').textContent=`${MAX_H*S} ${t('mm')}`;
   document.getElementById('gvv').textContent=t('rowsVUnit', rowsV);
 
   const mp  = computeMountPts(wC,hC,gapH,rowsV);
@@ -2971,6 +3020,10 @@ const _legacyGapV = localStorage.getItem('skadis-gap-v');
 if (_gh) document.getElementById('gaph').value = _gh;
 else if (_sdh) document.getElementById('gaph').value = oldDensityToGap(_sdh, 'h');
 
+// Max part size: first visit starts at the set's maximum (clamped in setVariant)
+document.getElementById('mws').max = 8; document.getElementById('mhs').max = 8;
+document.getElementById('mws').value = localStorage.getItem('skadis-max-w') || 8;
+document.getElementById('mhs').value = localStorage.getItem('skadis-max-h') || 8;
 loadExclusions();
 CONN_MODE = localStorage.getItem('skadis-conn') === 'all' ? 'all' : 'corner';
 ['corner','all'].forEach(k => document.getElementById('cm-'+k).classList.toggle('on', k === CONN_MODE));

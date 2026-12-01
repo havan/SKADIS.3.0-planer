@@ -47,6 +47,10 @@ then runs:
 
 ### Critical invariants
 
+- **Max part size**: `MAX` is the selected set's limit; `MAX_W`/`MAX_H` (≤ `MAX`) are
+  the user's per-axis limits. Column sizes (centre widths, top/bottom modules) use
+  `MAX_W`, row sizes (centre heights, side modules) use `MAX_H`.
+
 - **Coverage**: every board cell is covered exactly once. `sum(m.wC * m.hC) === wC * hC`.
 - **Symmetry**: for symmetric mount exclusions, the module layout is a mirror image
   both horizontally and vertically. Mount spans are palindromes; mirrored spans get
@@ -90,6 +94,7 @@ then runs:
 | Key | Contents |
 |---|---|
 | `skadis-variant` | `mini` / `standard` / `xl` |
+| `skadis-max-w`, `skadis-max-h` | max part width / height in cells (≤ the set's `MAX`) |
 | `skadis-width`, `skadis-height` | board size in cells |
 | `skadis-gap-h` | horizontal mount gap in cells (40 mm steps); old density keys are migrated as fallbacks |
 | `skadis-rows-v` | number of interior vertical mount rows; legacy `skadis-gap-v` and density keys are migrated |
@@ -102,7 +107,8 @@ then runs:
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
 | `skadis-colors` | JSON `{palette:["#rrggbb"], selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
 
-Exported config (`exportConfig`, version 1) contains: `variant`, `widthCells`,
+Exported config (`exportConfig`, version 1) contains: `variant`,
+`maxPartWidthCells`, `maxPartHeightCells`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
 `mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,

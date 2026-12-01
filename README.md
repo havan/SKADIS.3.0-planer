@@ -23,7 +23,7 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 
 ## How to use
 
-1. Choose **print bed variant** — Mini, Standard, or XL (see below)
+1. Choose your **printer bed size** — Mini, Standard, or XL (see below), and optionally lower the **max part size** width/height
 2. Set board **width** and **height** using the sliders (in 40mm cells), or the arrow keys — `←` `→` for width, `↑` `↓` for height, one cell per press
 3. In **Panel sizes**, click any size your printer can't handle to exclude it (see below)
 4. Set **horizontal mount spacing** and choose the **number of interior vertical mount rows**; top and bottom rows stay fixed
@@ -34,9 +34,9 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 9. Toggle **RU / EN** in the top-right corner to switch language (the first visit follows the browser locale)
 10. Toggle **☀ / ☾** to switch between dark and light themes
 
-## Print bed variants
+## Printer bed size
 
-The 3D model comes in three variants for different printer build plate sizes. The planner supports all three — switch via the selector at the top of the sidebar.
+The 3D model comes in three package variants for different printer build plate sizes. The planner supports all three — switch via the **Printer bed size** selector at the top of the sidebar.
 
 | Variant | Max module size | Build plate | Module file | Plates |
 |---|---|---|---|---|
@@ -45,6 +45,10 @@ The 3D model comes in three variants for different printer build plate sizes. Th
 | **XL** | 320×320mm (8×8 cells) | ~350×350mm | `XL_comp.3mf` | 35 plates |
 
 Standard includes all mini plates (for modules ≤160mm) plus larger sizes. XL includes mini + standard + extra-large sizes.
+
+### Max part size 🆕
+
+**Max part size** sets the largest module the layout may use, separately for width and height (in 40mm steps, up to the set's maximum). Lower it when your bed is smaller than the set is made for — for example a bed that fits 240mm left-to-right but only 200mm front-to-back — or when you prefer more, smaller parts. Width also limits top/bottom modules, height limits side modules. When you switch bed size, a slider that was at the old maximum follows to the new one. For finer control (e.g. allow 200×240 but not 240×240) combine it with **Panel sizes** exclusions.
 
 ### Panel sizes: exclusions & priorities 🆕
 
@@ -68,7 +72,7 @@ The mount grid is built so that the spans between mounts form a palindrome aroun
 
 **Configuration → Export** downloads a `skadis-config-<width>x<height>.json` file containing:
 
-- module set (Mini / Standard / XL)
+- printer bed size (Mini / Standard / XL) and max part width/height
 - board width and height
 - horizontal mount spacing and number of vertical mount rows
 - mount exclusions (columns, rows, points)
