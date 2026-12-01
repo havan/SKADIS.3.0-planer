@@ -286,6 +286,13 @@ canvas{display:block}
       <div class="wall-list" id="wallList"></div>
       <button class="add-wall" type="button" onclick="addWall()" data-i18n="addWall">+ Add wall</button>
     </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="pattern">Panel pattern</span><span class="info" data-tip="patHint">i</span></div>
+      <div class="var-seg">
+        <button class="var-btn on" id="pt-grid"  onclick="setPattern('grid')"  data-i18n="patGrid"  data-tip="tipPatGrid">▦ Grid</button>
+        <button class="var-btn"    id="pt-brick" onclick="setPattern('brick')" data-i18n="patBrick" data-tip="tipPatBrick">▤ Brick</button>
+      </div>
+    </div>
   </details>
   <details class="grp" id="g-mount" open>
     <summary><span class="grp-t" data-i18n="grpMount">Mounting</span><span class="grp-s" id="gs-mount"></span></summary>
@@ -472,6 +479,10 @@ const I18N = {
     span:'Span', dense:'Dense', sparse:'Sparse',
     vertHint:'Horizontal: target spacing between mount columns. Rows: number of interior mounting rows; top and bottom rows stay fixed.',
     connMode:'Connectors', cmCorner:'Corners only', cmAll:'All points',
+    pattern:'Panel pattern', patGrid:'▦ Grid', patBrick:'▤ Brick', sumBrick:'brick',
+    patHint:'Grid: all panels share the same rows and columns, so seams run straight across the board — fewest, largest panels, mirror-symmetric. Brick: rows without brackets are offset against their neighbours so vertical seams don\'t line up, like a brick wall. This avoids long straight seams that act as hinges, at the cost of a few more (smaller) panels. Brick layouts are symmetric left–right only.',
+    tipPatGrid:'Shared rows and columns: fewest panels, straight seams.',
+    tipPatBrick:'Staggered rows: vertical seams don\'t line up between rows.',
     connHint:'Connectors (20×20mm) join neighbouring modules from the back. None go on the outer edge of the board (no sockets there) or around brackets — the distance connector already has them built in (teal dots).',
     tipCmCorner:'Connectors only where module corners meet. Fewest parts to print, but long modules are held only at their ends.',
     tipCmAll:'A connector in every socket — also every 40mm along shared edges. Stiffer board, several times more connectors to print.',
@@ -586,6 +597,10 @@ const I18N = {
     span:'Пролёт', dense:'Часто', sparse:'Редко',
     vertHint:'Гориз.: желаемый шаг между колонками крепления. Ряды: число внутренних рядов крепления; верхний и нижний ряды фиксированы.',
     connMode:'Коннекторы', cmCorner:'Только углы', cmAll:'Все точки',
+    pattern:'Раскладка панелей', patGrid:'▦ Сетка', patBrick:'▤ Кирпич', sumBrick:'кирпич',
+    patHint:'Сетка: все панели делят общие ряды и колонки, швы идут прямыми линиями через всю доску — меньше всего панелей, самые крупные, зеркальная симметрия. Кирпич: ряды без кронштейнов смещены относительно соседних, вертикальные швы не совпадают, как в кирпичной кладке. Нет длинных прямых швов, работающих как шарнир, но панелей немного больше (и они меньше). Кирпичная раскладка симметрична только слева направо.',
+    tipPatGrid:'Общие ряды и колонки: меньше панелей, прямые швы.',
+    tipPatBrick:'Смещённые ряды: вертикальные швы соседних рядов не совпадают.',
     connHint:'Коннекторы (20×20 мм) соединяют соседние модули сзади. На внешнем краю доски их нет (там нет гнёзд), и вокруг кронштейнов тоже — они уже встроены в дистанционный коннектор (бирюзовые точки).',
     tipCmCorner:'Коннекторы только там, где сходятся углы модулей. Меньше всего печати, но длинные модули держатся только по концам.',
     tipCmAll:'Коннектор в каждом гнезде — ещё каждые 40 мм вдоль общих краёв. Доска жёстче, но коннекторов в несколько раз больше.',
@@ -889,7 +904,7 @@ function renderGroupSummaries(gapH, pts) {
   const bed = {mini:'bedMini', standard:'bedStd', xl:'bedXl'}[VARK];
   document.getElementById('gs-printer').textContent = `${t(bed)} · ≤${MAX_W*S}×${MAX_H*S} ${t('mm')}`;
   const w = +document.getElementById('ws').value, h = +document.getElementById('hs').value;
-  document.getElementById('gs-board').textContent = `${fmt(w*S)} × ${fmt(h*S)}` + (WALLS.length > 1 ? ` · ${t('sumWalls', WALLS.length)}` : '');
+  document.getElementById('gs-board').textContent = `${fmt(w*S)} × ${fmt(h*S)}` + (WALLS.length > 1 ? ` · ${t('sumWalls', WALLS.length)}` : '') + (LAYOUT_PATTERN === 'brick' ? ` · ${t('sumBrick')}` : '');
   document.getElementById('gs-mount').textContent = `⚑ ${pts.length} · ↔ ${fmt(gapH*S)}`;
   const x = EXCL_SIZES.size, p = PREF_SIZES.size;
   document.getElementById('gs-sizes').textContent = (x || p) ? t('sumSizes', x, p) : t('sumSizesAll');
@@ -1309,6 +1324,7 @@ let HOVER_PT = null; // snapped grid position under cursor in 'man' mode
 let BOARD_DRAG = null; // {axis:'w'|'h'|'wh', C, startX, startY, w0, h0, moved} while resizing by mouse
 let RESIZE_HOVER = null; // resize handle under the pointer
 let SUPPRESS_BOARD_CLICK = false; // swallow the click that ends a resize drag
+let LAYOUT_PATTERN = 'grid'; // 'grid' = shared rows/columns | 'brick' = staggered rows
 let CONN_MODE = 'corner'; // 'corner' = module corners only | 'all' = every 40mm socket on shared edges
 
 // Explicitly excluded panel sizes, keyed "role|wCxhC" (dimensions in cells)
@@ -1403,6 +1419,13 @@ function loadPrefSizes(){
       : []);
   } catch(e) { PREF_SIZES = new Set(); }
   for (const k of [...PREF_SIZES]) if (EXCL_SIZES.has(k)) PREF_SIZES.delete(k);
+}
+
+function setPattern(p) {
+  LAYOUT_PATTERN = p === 'brick' ? 'brick' : 'grid';
+  localStorage.setItem('skadis-pattern', LAYOUT_PATTERN);
+  ['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
+  go();
 }
 
 function setConnMode(m) {
@@ -2067,10 +2090,24 @@ function computeLayout(wC, hC, pts) {
     // Exact cells only — a mount column crossing a mount row is not a mount by
     // itself (it may have been excluded as a single point).
     const midCells = new Set(pts.filter(p=>p.x>0&&p.x<wC&&p.y>0&&p.y<hC).map(p=>`${p.x-1},${p.y-1}`));
-    for (const rs of rowSegs) for (const cs of colSegs) {
-      const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
-      mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
-        role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+    if (LAYOUT_PATTERN === 'brick') {
+      // Rows have their own cuts (see brickCenterRows); grid continuity
+      // deliberately does not apply to this pattern.
+      const topSegs = segsWithAllowed(iW, topMt, colAllowed);
+      const botSegs = segsWithAllowed(iW, botMt, colAllowed);
+      for (const {rs, segs} of brickCenterRows(iW, rowSegs, midCells, colAllowed, topSegs, botSegs)) {
+        for (const cs of segs) {
+          const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
+          mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
+            role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+        }
+      }
+    } else {
+      for (const rs of rowSegs) for (const cs of colSegs) {
+        const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
+        mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
+          role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+      }
     }
   }
 
@@ -2079,6 +2116,77 @@ function computeLayout(wC, hC, pts) {
   const seams = computeSeams(mods, wC, hC);
 
   return {mods, conns, mountConns, seams};
+}
+
+// ── BRICK PATTERN ──
+// Palindromic tiling of `total` cells whose inner seams avoid the positions
+// in `avoid` (the seams of the neighbouring rows). Lexicographic cost:
+// seams that line up with a neighbour, then pieces, then seams only one
+// cell away from a neighbour's, then larger pieces. All parts are additive,
+// so a DP over the left half (mirrored onto the right) finds the optimum.
+const _brickCache = new Map();
+function brickCourse(total, allowed, avoid) {
+  const key = total + '|' + allowed.join(',') + '|' + [...avoid].sort((a, b) => a - b).join(',');
+  if (_brickCache.has(key)) return _brickCache.get(key).slice();
+  const seamCost = p => avoid.has(p) ? [1, 0] : (avoid.has(p - 1) || avoid.has(p + 1)) ? [0, 1] : [0, 0];
+  const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  let best = null;
+  for (const mid of [0, ...allowed]) {
+    if (mid > total || (total - mid) % 2) continue;
+    const half = (total - mid) / 2;
+    if (mid === 0 && half === 0) continue;
+    // cost = [coincident, pieces, near, -sum of squares]
+    const dp = new Array(half + 1).fill(null);
+    dp[0] = {cost: [0, mid ? 1 : 0, 0, -(mid * mid)], seq: []};
+    for (let i = 1; i <= half; i++) {
+      for (const sz of allowed) {
+        if (sz > i || !dp[i - sz]) continue;
+        const prev = dp[i - sz];
+        const seams = (mid === 0 && i === half) ? [i] : [i, total - i];
+        const c = prev.cost.slice();
+        for (const sp of seams) { const sc = seamCost(sp); c[0] += sc[0]; c[2] += sc[1]; }
+        c[1] += 2;
+        c[3] -= 2 * sz * sz;
+        if (!dp[i] || less(c, dp[i].cost)) dp[i] = {cost: c, seq: [...prev.seq, sz]};
+      }
+    }
+    const end = dp[half];
+    if (!end) continue;
+    if (!best || less(end.cost, best.cost)) {
+      best = {cost: end.cost, seq: [...end.seq, ...(mid ? [mid] : []), ...[...end.seq].reverse()]};
+    }
+  }
+  const out = best ? best.seq : plainTile(total, allowed);
+  _brickCache.set(key, out);
+  return out.slice();
+}
+
+function seqToSegs(seq) {
+  const segs = [];
+  let x = 0;
+  for (const size of seq) { segs.push({start: x, size}); x += size; }
+  return segs;
+}
+function innerSeams(segs) { return new Set(segs.filter(g => g.start > 0).map(g => g.start)); }
+
+// Centre rows for the brick pattern. Rows that hold brackets keep their
+// bracket cells and are tiled like the grid; every other row is tiled on
+// its own, staggered against the rows (or border modules) above and below.
+// Modules may span mount columns there, since no bracket sits in that row.
+function brickCenterRows(iW, rowSegs, midCells, colAllowed, topSegs, botSegs) {
+  const rows = rowSegs.map(rs => {
+    const xs = rs.size === 1 ? [...midCells].map(k => k.split(',').map(Number)).filter(([, y]) => y === rs.start).map(([x]) => x) : [];
+    return {rs, xs, segs: xs.length ? segsWithAllowed(iW, xs, colAllowed) : null};
+  });
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.segs) continue;
+    const avoid = new Set(innerSeams(i === 0 ? topSegs : rows[i - 1].segs));
+    const next = i === rows.length - 1 ? botSegs : rows[i + 1].segs;
+    if (next) for (const p of innerSeams(next)) avoid.add(p);
+    r.segs = seqToSegs(brickCourse(iW, colAllowed, avoid));
+  }
+  return rows;
 }
 
 // Connector sockets (checked against the model STLs): every module has a
@@ -2825,6 +2933,7 @@ function exportConfig() {
     },
     addedMountPoints: [...ADD].sort(),
     connectorMode: CONN_MODE,
+    pattern: LAYOUT_PATTERN,
     sizeExclusions: [...EXCL_SIZES].sort(),
     preferredSizes: [...PREF_SIZES].sort()
   };
@@ -2923,6 +3032,10 @@ function applyConfig(cfg) {
     localStorage.setItem('skadis-conn', CONN_MODE);
     ['corner','all'].forEach(k => document.getElementById('cm-'+k).classList.toggle('on', k === CONN_MODE));
   }
+  // Older files have no pattern: they were all grid layouts.
+  LAYOUT_PATTERN = cfg.pattern === 'brick' ? 'brick' : 'grid';
+  localStorage.setItem('skadis-pattern', LAYOUT_PATTERN);
+  ['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
   EXCL_SIZES = new Set(
     (Array.isArray(cfg.sizeExclusions) ? cfg.sizeExclusions : [])
       .filter(k => typeof k === 'string' && /^(std|topbot|side)\|\d+x\d+$/.test(k))
@@ -3999,6 +4112,8 @@ document.getElementById('mhs').value = localStorage.getItem('skadis-max-h') || 8
 loadExclusions();
 CONN_MODE = localStorage.getItem('skadis-conn') === 'all' ? 'all' : 'corner';
 ['corner','all'].forEach(k => document.getElementById('cm-'+k).classList.toggle('on', k === CONN_MODE));
+LAYOUT_PATTERN = localStorage.getItem('skadis-pattern') === 'brick' ? 'brick' : 'grid';
+['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
 loadSizeExclusions();
 loadPrefSizes();
 loadColors();

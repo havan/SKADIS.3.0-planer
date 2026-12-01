@@ -79,7 +79,13 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
   explicitly selected vertical mount-row count. They must never break coverage or
   exclusions; if a preferred size is not produced, show `szPrefWarn`. The same size
   cannot be both excluded and preferred.
-- **Grid continuity**: use common column and row cuts throughout the board. Do not
+- **Brick pattern exception**: with `LAYOUT_PATTERN === 'brick'`, centre rows without
+  brackets are tiled by `brickCourse()` (palindromic DP that avoids the seams of the
+  neighbouring rows) via `brickCenterRows()`; rows with brackets still use
+  `segsWithAllowed()`. Grid continuity and vertical symmetry intentionally do not
+  hold in brick mode; coverage, exclusions, left-right symmetry and connector rules
+  still do. `tests/brick-course.test.js` checks the row tiler.
+- **Grid continuity** (grid pattern): use common column and row cuts throughout the board. Do not
   merge adjacent modules or independently tile mount rows; either breaks straight
   panel-edge lines and removes expected connector points.
 - **Connectors** go only on interior grid nodes where ≥2 modules meet (every module
@@ -127,6 +133,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-print-progress` | JSON `{plateKey: ["not"|"sent"|"printed", …]}`, one entry per copy |
 | `skadis-walls` | JSON `{active, walls:[{wC,hC,rowsV,reqW,reqH,excl:{x,y,p},add,paint}]}` |
 | `skadis-conn` | connector mode `corner` / `all` |
+| `skadis-pattern` | panel pattern `grid` / `brick` |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
 | `skadis-colors` | JSON `{palette:["#rrggbb"], names:{"#rrggbb":"name"}, selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
@@ -135,7 +142,7 @@ Exported config (`exportConfig`, version 1) contains: `variant`,
 `maxPartWidthCells`, `maxPartHeightCells`, `printProgress`, `unit`, `activeWall`, `walls[]`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
-`mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,
+`mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`, `pattern`,
 `sizeExclusions`, `preferredSizes`, and
 `colors {palette, selected, names, assignments}`. `importConfig` parses a file, then
 `applyConfig` validates/clamps values and rebuilds the layout. Keep both import
@@ -179,6 +186,7 @@ and export in sync if the schema changes; bump `version` when incompatible.
 
 ```bash
 node tests/connector-engine.test.js
+node tests/brick-course.test.js
 ```
 
 ### 1. Syntax check (fast)
