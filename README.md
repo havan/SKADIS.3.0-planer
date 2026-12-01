@@ -28,6 +28,7 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Mount exclusions** *(added 2026-04-11)* — skip individual mount points, whole rows, or whole columns (e.g. when a wire runs behind that part of the wall)
 - 🆕 **Manual mount points** — click any grid intersection to add a mount point, or remove an automatic one
 - 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
+- 🆕 **Brick pattern** — stagger the panel rows like a brick wall so vertical seams don't line up
 - 🆕 **Drag to resize** — drag the right edge, bottom edge or corner of the board; mount point changes are kept where they still fit, with Undo if any are dropped
 - 🆕 **Typed values** — every slider has a text field next to it; type a value, or use `↑` `↓` in the field
 - 🆕 **Three-column layout** — setup on the left (collapsible groups), the board in the middle sized to fit the screen, totals and the print list on the right
@@ -62,6 +63,14 @@ The 3D model comes in three package variants for different printer build plate s
 | **XL** | 320×320mm (8×8 cells) | ~350×350mm | `XL_comp.3mf` | 35 plates |
 
 Standard includes all mini plates (for modules ≤160mm) plus larger sizes. XL includes mini + standard + extra-large sizes.
+
+### Panel pattern: grid or brick 🆕
+
+**Grid** (default) uses the same rows and columns across the whole board: every vertical seam runs straight from top to bottom, and the layout is mirror-symmetric both ways.
+
+**Brick** (*Board → Panel pattern*) staggers the rows. Rows without brackets are tiled on their own so that their vertical seams avoid the seams of the rows (or border modules) above and below, like a brick wall. Long straight seams act as hinges held only by connectors; staggering them should make the board stiffer. Rows that hold brackets keep their bracket positions, and the border modules are unchanged. Panels can now span the mount columns between bracket rows, so brick layouts often need *fewer* panels than grid, but more connectors (every T-junction is a module corner). Brick layouts are symmetric left–right only.
+
+**Largest parts (may break symmetry)** — checkbox under the pattern, works with both patterns. By default each stretch between brackets is tiled as a mirror image (e.g. 80 + 200 + 80). With this option the planner uses the fewest, largest panels even if the board is no longer symmetric (e.g. 240 + 120), for widths and heights. In brick mode equal rows alternate sides (240 + 120, then 120 + 240). The 40 mm edge strip always stays: the model's edge modules (side 40 × N, top/bottom N × 40) are the only parts with a closed outer edge.
 
 ### Units & wall sections 🆕
 
@@ -105,6 +114,7 @@ The mount grid is built so that the spans between mounts form a palindrome aroun
 
 - printer bed size (Mini / Standard / XL) and max part width/height
 - printing progress
+- panel pattern (grid / brick) and the largest-parts option
 - display unit and every wall section (size, requested size, mount rows, mount changes, paint); the top-level size fields describe the selected wall so older versions can still read the file
 - board width and height
 - horizontal mount spacing and number of vertical mount rows
@@ -219,12 +229,14 @@ The planner is a **single self-contained HTML file** — no dependencies, no bui
 | `AGENTS.md` | Developer/agent notes: architecture, invariants, testing checklist |
 | `docs/edge-inset-future.md` | Postponed edge-inset feature notes |
 | `tests/connector-engine.test.js` | Connector placement tests (Node, no dependencies) |
+| `tests/brick-course.test.js` | Brick row tiler tests (Node, no dependencies) |
 | `tests/fixtures/` | 3MF geometry sampling used to verify connector positions |
 
 ## Testing
 
 ```bash
 node tests/connector-engine.test.js
+node tests/brick-course.test.js
 ```
 
 The test extracts `connectorNodes()` / `computeConnectors()` from `index.html` and checks them against an independent pairwise shared-edge oracle on 2,000 deterministic random tilings, plus fixed cases (single module, long seam, cross and T-junctions, bracket nodes).

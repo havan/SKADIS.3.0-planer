@@ -59,14 +59,17 @@ aside{background:var(--s1);overflow-y:auto;scrollbar-width:thin;scrollbar-color:
 .grp{border-bottom:1px solid var(--b1)}
 .grp>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none}
 .grp>summary::-webkit-details-marker{display:none}
-.grp>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(-45deg);transition:transform .12s;flex-shrink:0}
+.grp>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid var(--t2);border-bottom:1.5px solid var(--t2);transform:rotate(-45deg);transition:transform .12s;flex-shrink:0}
 .grp[open]>summary::before{transform:rotate(45deg)}
-.grp>summary:hover .grp-t{color:var(--t1)}
-.grp-t{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--t2);letter-spacing:.12em;text-transform:uppercase}
-.grp-s{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.grp>summary:hover .grp-t{color:var(--acc)}
+.grp-t{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--t1);letter-spacing:.12em;text-transform:uppercase}
+.grp-s{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .grp[open] .grp-s{display:none}
 .grp .panel{border-bottom:none;padding:2px 16px 14px}
-.grp .ptitle{font-size:10px;margin-bottom:8px;color:var(--t3)}
+.grp .ptitle{font-size:11px;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--t2);cursor:pointer;user-select:none}
+.chk input{width:15px;height:15px;accent-color:var(--acc);cursor:pointer;flex-shrink:0}
+.chk:hover{color:var(--t1)}
 .hbtn{font-family:var(--mono);font-size:12px;background:var(--s3);border:1px solid var(--b2);border-radius:5px;padding:5px 11px;color:var(--t1);cursor:pointer;transition:border-color .12s}
 .hbtn:hover{border-color:var(--acc)}
 .toast{position:fixed;top:62px;right:18px;z-index:60;max-width:360px;background:var(--s2);border:1px solid var(--b2);border-radius:6px;padding:8px 12px;font-size:12px;line-height:1.5;color:var(--t2);box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s}
@@ -75,7 +78,7 @@ aside{background:var(--s1);overflow-y:auto;scrollbar-width:thin;scrollbar-color:
 .toast-act{margin-left:10px;font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--acc);border-radius:4px;padding:3px 9px;color:var(--acc);cursor:pointer}
 .toast-act:hover{background:var(--acc);color:#fff}
 .panel{padding:13px 15px;border-bottom:1px solid var(--b1)}
-.ptitle{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}
+.ptitle{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}
 .srow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
 .srow label{font-size:13px;color:var(--t2);width:55px;flex-shrink:0}
 .srow input[type=range]{flex:1;accent-color:var(--acc);cursor:pointer}
@@ -110,7 +113,7 @@ aside{background:var(--s1);overflow-y:auto;scrollbar-width:thin;scrollbar-color:
 .bed-btn .var-bed{font-size:9px;opacity:.65;letter-spacing:0}
 .bed-btn.on .var-bed{opacity:.85}
 .density-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:2px;padding:0 1px}
-.szsec{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 4px}
+.szsec{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 4px}
 .szchips{display:flex;flex-wrap:wrap;gap:4px}
 .szchip{font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:3px 7px;color:var(--t2);cursor:pointer;transition:all .12s}
 .szchip:hover{border-color:var(--acc2);color:var(--t1)}
@@ -142,7 +145,7 @@ aside{background:var(--s1);overflow-y:auto;scrollbar-width:thin;scrollbar-color:
 .sc{background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:7px 9px}
 .sv{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--t1);white-space:nowrap}
 .sl{font-size:11px;color:var(--t3);margin-top:1px}
-.bsec{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:8px 0 3px;border-top:1px solid var(--b1)}
+.bsec{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);padding:8px 0 3px;border-top:1px solid var(--b1)}
 .bsec:first-child{border-top:none;padding-top:0}
 .brow{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-bottom:1px solid var(--b1)}
 .brow:last-child{border:none}
@@ -184,7 +187,7 @@ canvas{display:block}
 .note strong{color:var(--t1);font-weight:500}
 .cat-h:first-child{margin-top:0}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
-.info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid var(--b2);border-radius:50%;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--t3);text-transform:none;letter-spacing:0;cursor:help}
+.info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid var(--t3);border-radius:50%;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--t2);text-transform:none;letter-spacing:0;cursor:help}
 .info:hover{color:var(--acc);border-color:var(--acc)}
 .tip{position:fixed;z-index:50;pointer-events:none;display:none;max-width:280px;background:var(--s1);border:1px solid var(--b2);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--t2);box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .tip b{color:var(--t1);font-weight:600}
@@ -285,6 +288,14 @@ canvas{display:block}
       <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="wallSections">Wall sections</span><span class="info" data-tip="wallHint">i</span></div>
       <div class="wall-list" id="wallList"></div>
       <button class="add-wall" type="button" onclick="addWall()" data-i18n="addWall">+ Add wall</button>
+    </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="pattern">Panel pattern</span><span class="info" data-tip="patHint">i</span></div>
+      <div class="var-seg">
+        <button class="var-btn on" id="pt-grid"  onclick="setPattern('grid')"  data-i18n="patGrid"  data-tip="tipPatGrid">▦ Grid</button>
+        <button class="var-btn"    id="pt-brick" onclick="setPattern('brick')" data-i18n="patBrick" data-tip="tipPatBrick">▤ Brick</button>
+      </div>
+      <label class="chk" data-tip="largestHint"><input type="checkbox" id="largestChk" onchange="setLargestParts(this.checked)"><span data-i18n="largest">Largest parts (may break symmetry)</span></label>
     </div>
   </details>
   <details class="grp" id="g-mount" open>
@@ -472,6 +483,12 @@ const I18N = {
     span:'Span', dense:'Dense', sparse:'Sparse',
     vertHint:'Horizontal: target spacing between mount columns. Rows: number of interior mounting rows; top and bottom rows stay fixed.',
     connMode:'Connectors', cmCorner:'Corners only', cmAll:'All points',
+    pattern:'Panel pattern', patGrid:'▦ Grid', patBrick:'▤ Brick', sumBrick:'brick',
+    patHint:'Grid: all panels share the same rows and columns, so seams run straight across the board — fewest, largest panels, mirror-symmetric. Brick: rows without brackets are offset against their neighbours so vertical seams don\'t line up, like a brick wall. This avoids long straight seams that act as hinges, at the cost of a few more (smaller) panels. Brick layouts are symmetric left–right only.',
+    tipPatGrid:'Shared rows and columns: fewest panels, straight seams.',
+    tipPatBrick:'Staggered rows: vertical seams don\'t line up between rows.',
+    largest:'Largest parts (may break symmetry)', sumLargest:'largest',
+    largestHint:'Use the fewest, largest panels between the brackets, even if the board is no longer a mirror image (e.g. 240 + 120 instead of 80 + 200 + 80). Applies to widths and heights, in both patterns. The 40 mm edge pieces stay: the model only has edge modules 40 mm deep.',
     connHint:'Connectors (20×20mm) join neighbouring modules from the back. None go on the outer edge of the board (no sockets there) or around brackets — the distance connector already has them built in (teal dots).',
     tipCmCorner:'Connectors only where module corners meet. Fewest parts to print, but long modules are held only at their ends.',
     tipCmAll:'A connector in every socket — also every 40mm along shared edges. Stiffer board, several times more connectors to print.',
@@ -586,6 +603,12 @@ const I18N = {
     span:'Пролёт', dense:'Часто', sparse:'Редко',
     vertHint:'Гориз.: желаемый шаг между колонками крепления. Ряды: число внутренних рядов крепления; верхний и нижний ряды фиксированы.',
     connMode:'Коннекторы', cmCorner:'Только углы', cmAll:'Все точки',
+    pattern:'Раскладка панелей', patGrid:'▦ Сетка', patBrick:'▤ Кирпич', sumBrick:'кирпич',
+    patHint:'Сетка: все панели делят общие ряды и колонки, швы идут прямыми линиями через всю доску — меньше всего панелей, самые крупные, зеркальная симметрия. Кирпич: ряды без кронштейнов смещены относительно соседних, вертикальные швы не совпадают, как в кирпичной кладке. Нет длинных прямых швов, работающих как шарнир, но панелей немного больше (и они меньше). Кирпичная раскладка симметрична только слева направо.',
+    tipPatGrid:'Общие ряды и колонки: меньше панелей, прямые швы.',
+    tipPatBrick:'Смещённые ряды: вертикальные швы соседних рядов не совпадают.',
+    largest:'Крупнейшие детали (без симметрии)', sumLargest:'крупные',
+    largestHint:'Использовать наименьшее число самых крупных панелей между кронштейнами, даже если доска перестаёт быть зеркальной (например, 240 + 120 вместо 80 + 200 + 80). Действует по ширине и высоте, в обеих раскладках. Краевые детали 40 мм остаются: в модели есть только краевые модули глубиной 40 мм.',
     connHint:'Коннекторы (20×20 мм) соединяют соседние модули сзади. На внешнем краю доски их нет (там нет гнёзд), и вокруг кронштейнов тоже — они уже встроены в дистанционный коннектор (бирюзовые точки).',
     tipCmCorner:'Коннекторы только там, где сходятся углы модулей. Меньше всего печати, но длинные модули держатся только по концам.',
     tipCmAll:'Коннектор в каждом гнезде — ещё каждые 40 мм вдоль общих краёв. Доска жёстче, но коннекторов в несколько раз больше.',
@@ -889,7 +912,7 @@ function renderGroupSummaries(gapH, pts) {
   const bed = {mini:'bedMini', standard:'bedStd', xl:'bedXl'}[VARK];
   document.getElementById('gs-printer').textContent = `${t(bed)} · ≤${MAX_W*S}×${MAX_H*S} ${t('mm')}`;
   const w = +document.getElementById('ws').value, h = +document.getElementById('hs').value;
-  document.getElementById('gs-board').textContent = `${fmt(w*S)} × ${fmt(h*S)}` + (WALLS.length > 1 ? ` · ${t('sumWalls', WALLS.length)}` : '');
+  document.getElementById('gs-board').textContent = `${fmt(w*S)} × ${fmt(h*S)}` + (WALLS.length > 1 ? ` · ${t('sumWalls', WALLS.length)}` : '') + (LAYOUT_PATTERN === 'brick' ? ` · ${t('sumBrick')}` : '') + (LARGEST_PARTS ? ` · ${t('sumLargest')}` : '');
   document.getElementById('gs-mount').textContent = `⚑ ${pts.length} · ↔ ${fmt(gapH*S)}`;
   const x = EXCL_SIZES.size, p = PREF_SIZES.size;
   document.getElementById('gs-sizes').textContent = (x || p) ? t('sumSizes', x, p) : t('sumSizesAll');
@@ -1309,6 +1332,8 @@ let HOVER_PT = null; // snapped grid position under cursor in 'man' mode
 let BOARD_DRAG = null; // {axis:'w'|'h'|'wh', C, startX, startY, w0, h0, moved} while resizing by mouse
 let RESIZE_HOVER = null; // resize handle under the pointer
 let SUPPRESS_BOARD_CLICK = false; // swallow the click that ends a resize drag
+let LAYOUT_PATTERN = 'grid'; // 'grid' = shared rows/columns | 'brick' = staggered rows
+let LARGEST_PARTS = false;    // fewest/largest panels even if the layout loses mirror symmetry
 let CONN_MODE = 'corner'; // 'corner' = module corners only | 'all' = every 40mm socket on shared edges
 
 // Explicitly excluded panel sizes, keyed "role|wCxhC" (dimensions in cells)
@@ -1403,6 +1428,20 @@ function loadPrefSizes(){
       : []);
   } catch(e) { PREF_SIZES = new Set(); }
   for (const k of [...PREF_SIZES]) if (EXCL_SIZES.has(k)) PREF_SIZES.delete(k);
+}
+
+function setPattern(p) {
+  LAYOUT_PATTERN = p === 'brick' ? 'brick' : 'grid';
+  localStorage.setItem('skadis-pattern', LAYOUT_PATTERN);
+  ['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
+  go();
+}
+
+function setLargestParts(on) {
+  LARGEST_PARTS = !!on;
+  localStorage.setItem('skadis-largest', LARGEST_PARTS ? '1' : '');
+  document.getElementById('largestChk').checked = LARGEST_PARTS;
+  go();
 }
 
 function setConnMode(m) {
@@ -1949,7 +1988,9 @@ function segsWithAllowed(total, mountPositions, allowed) {
       const spanI = breaks[i+1] - breaks[i];
       const spanJ = breaks[j+1] - breaks[j];
       if (i === j) {
-        pieces[i] = palTile(spanI, allowed);
+        // The centre span must be a palindrome for a symmetric layout; with
+        // "largest parts" it may be asymmetric when that saves panels.
+        pieces[i] = LARGEST_PARTS ? tileSpan(spanI, allowed) : palTile(spanI, allowed);
       } else {
         const t = tileSpan(spanI, allowed);
         pieces[i] = t;
@@ -2067,10 +2108,24 @@ function computeLayout(wC, hC, pts) {
     // Exact cells only — a mount column crossing a mount row is not a mount by
     // itself (it may have been excluded as a single point).
     const midCells = new Set(pts.filter(p=>p.x>0&&p.x<wC&&p.y>0&&p.y<hC).map(p=>`${p.x-1},${p.y-1}`));
-    for (const rs of rowSegs) for (const cs of colSegs) {
-      const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
-      mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
-        role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+    if (LAYOUT_PATTERN === 'brick') {
+      // Rows have their own cuts (see brickCenterRows); grid continuity
+      // deliberately does not apply to this pattern.
+      const topSegs = segsWithAllowed(iW, topMt, colAllowed);
+      const botSegs = segsWithAllowed(iW, botMt, colAllowed);
+      for (const {rs, segs} of brickCenterRows(iW, rowSegs, midCells, colAllowed, topSegs, botSegs)) {
+        for (const cs of segs) {
+          const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
+          mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
+            role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+        }
+      }
+    } else {
+      for (const rs of rowSegs) for (const cs of colSegs) {
+        const isMount = cs.size === 1 && rs.size === 1 && midCells.has(`${cs.start},${rs.start}`);
+        mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
+          role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+      }
     }
   }
 
@@ -2079,6 +2134,105 @@ function computeLayout(wC, hC, pts) {
   const seams = computeSeams(mods, wC, hC);
 
   return {mods, conns, mountConns, seams};
+}
+
+// ── BRICK PATTERN ──
+// Palindromic tiling of `total` cells whose inner seams avoid the positions
+// in `avoid` (the seams of the neighbouring rows). Lexicographic cost:
+// seams that line up with a neighbour, then pieces, then seams only one
+// cell away from a neighbour's, then larger pieces. All parts are additive,
+// so a DP over the left half (mirrored onto the right) finds the optimum.
+const _brickCache = new Map();
+function brickCourse(total, allowed, avoid, largest = false, weak = new Set()) {
+  const key = (largest ? 'L|' + [...weak].sort((a, b) => a - b).join(',') + '|' : '') + total + '|' + allowed.join(',') + '|' + [...avoid].sort((a, b) => a - b).join(',');
+  if (_brickCache.has(key)) return _brickCache.get(key).slice();
+  const seamCost = p => avoid.has(p) ? [1, 0] : (avoid.has(p - 1) || avoid.has(p + 1)) ? [0, 1] : [0, 0];
+  const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  let best = null;
+  if (largest) {
+    // Any order of pieces: aligned seams, then pieces, then larger pieces,
+    // then seams shared with `weak` (the previous bracket-free row, so equal
+    // rows flip sides instead of all leaning the same way). A palindrome is
+    // kept when it is just as good.
+    const pal = brickCourse(total, allowed, avoid, false);
+    const score = seq => {
+      let x = 0, hit = 0, sq = 0, wk = 0;
+      seq.forEach((sz, i) => { x += sz; sq += sz * sz; if (i < seq.length - 1) { if (avoid.has(x)) hit++; if (weak.has(x)) wk++; } });
+      return [hit, seq.length, -sq, wk];
+    };
+    const dp = new Array(total + 1).fill(null);
+    dp[0] = {cost: [0, 0, 0, 0], seq: []};
+    for (let i = 1; i <= total; i++) {
+      for (const sz of allowed) {
+        if (sz > i || !dp[i - sz]) continue;
+        const prev = dp[i - sz];
+        const inner = i < total;
+        const c = [prev.cost[0] + (inner && avoid.has(i) ? 1 : 0), prev.cost[1] + 1, prev.cost[2] - sz * sz, prev.cost[3] + (inner && weak.has(i) ? 1 : 0)];
+        if (!dp[i] || less(c, dp[i].cost)) dp[i] = {cost: c, seq: [...prev.seq, sz]};
+      }
+    }
+    const out = dp[total] && less(dp[total].cost, score(pal)) ? dp[total].seq : pal;
+    _brickCache.set(key, out);
+    return out.slice();
+  }
+  for (const mid of [0, ...allowed]) {
+    if (mid > total || (total - mid) % 2) continue;
+    const half = (total - mid) / 2;
+    if (mid === 0 && half === 0) continue;
+    // cost = [coincident, pieces, near, -sum of squares]
+    const dp = new Array(half + 1).fill(null);
+    dp[0] = {cost: [0, mid ? 1 : 0, 0, -(mid * mid)], seq: []};
+    for (let i = 1; i <= half; i++) {
+      for (const sz of allowed) {
+        if (sz > i || !dp[i - sz]) continue;
+        const prev = dp[i - sz];
+        const seams = (mid === 0 && i === half) ? [i] : [i, total - i];
+        const c = prev.cost.slice();
+        for (const sp of seams) { const sc = seamCost(sp); c[0] += sc[0]; c[2] += sc[1]; }
+        c[1] += 2;
+        c[3] -= 2 * sz * sz;
+        if (!dp[i] || less(c, dp[i].cost)) dp[i] = {cost: c, seq: [...prev.seq, sz]};
+      }
+    }
+    const end = dp[half];
+    if (!end) continue;
+    if (!best || less(end.cost, best.cost)) {
+      best = {cost: end.cost, seq: [...end.seq, ...(mid ? [mid] : []), ...[...end.seq].reverse()]};
+    }
+  }
+  const out = best ? best.seq : plainTile(total, allowed);
+  _brickCache.set(key, out);
+  return out.slice();
+}
+
+function seqToSegs(seq) {
+  const segs = [];
+  let x = 0;
+  for (const size of seq) { segs.push({start: x, size}); x += size; }
+  return segs;
+}
+function innerSeams(segs) { return new Set(segs.filter(g => g.start > 0).map(g => g.start)); }
+
+// Centre rows for the brick pattern. Rows that hold brackets keep their
+// bracket cells and are tiled like the grid; every other row is tiled on
+// its own, staggered against the rows (or border modules) above and below.
+// Modules may span mount columns there, since no bracket sits in that row.
+function brickCenterRows(iW, rowSegs, midCells, colAllowed, topSegs, botSegs) {
+  const rows = rowSegs.map(rs => {
+    const xs = rs.size === 1 ? [...midCells].map(k => k.split(',').map(Number)).filter(([, y]) => y === rs.start).map(([x]) => x) : [];
+    return {rs, xs, segs: xs.length ? segsWithAllowed(iW, xs, colAllowed) : null};
+  });
+  let lastFree = null; // previous bracket-free row (largest-parts tie-break)
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.segs) continue;
+    const avoid = new Set(innerSeams(i === 0 ? topSegs : rows[i - 1].segs));
+    const next = i === rows.length - 1 ? botSegs : rows[i + 1].segs;
+    if (next) for (const p of innerSeams(next)) avoid.add(p);
+    r.segs = seqToSegs(brickCourse(iW, colAllowed, avoid, LARGEST_PARTS, lastFree ? innerSeams(lastFree) : new Set()));
+    lastFree = r.segs;
+  }
+  return rows;
 }
 
 // Connector sockets (checked against the model STLs): every module has a
@@ -2825,6 +2979,8 @@ function exportConfig() {
     },
     addedMountPoints: [...ADD].sort(),
     connectorMode: CONN_MODE,
+    pattern: LAYOUT_PATTERN,
+    largestParts: LARGEST_PARTS,
     sizeExclusions: [...EXCL_SIZES].sort(),
     preferredSizes: [...PREF_SIZES].sort()
   };
@@ -2923,6 +3079,13 @@ function applyConfig(cfg) {
     localStorage.setItem('skadis-conn', CONN_MODE);
     ['corner','all'].forEach(k => document.getElementById('cm-'+k).classList.toggle('on', k === CONN_MODE));
   }
+  // Older files have no pattern: they were all grid layouts.
+  LAYOUT_PATTERN = cfg.pattern === 'brick' ? 'brick' : 'grid';
+  localStorage.setItem('skadis-pattern', LAYOUT_PATTERN);
+  ['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
+  LARGEST_PARTS = cfg.largestParts === true;
+  localStorage.setItem('skadis-largest', LARGEST_PARTS ? '1' : '');
+  document.getElementById('largestChk').checked = LARGEST_PARTS;
   EXCL_SIZES = new Set(
     (Array.isArray(cfg.sizeExclusions) ? cfg.sizeExclusions : [])
       .filter(k => typeof k === 'string' && /^(std|topbot|side)\|\d+x\d+$/.test(k))
@@ -3999,6 +4162,10 @@ document.getElementById('mhs').value = localStorage.getItem('skadis-max-h') || 8
 loadExclusions();
 CONN_MODE = localStorage.getItem('skadis-conn') === 'all' ? 'all' : 'corner';
 ['corner','all'].forEach(k => document.getElementById('cm-'+k).classList.toggle('on', k === CONN_MODE));
+LAYOUT_PATTERN = localStorage.getItem('skadis-pattern') === 'brick' ? 'brick' : 'grid';
+['grid','brick'].forEach(k => document.getElementById('pt-'+k).classList.toggle('on', k === LAYOUT_PATTERN));
+LARGEST_PARTS = localStorage.getItem('skadis-largest') === '1';
+document.getElementById('largestChk').checked = LARGEST_PARTS;
 loadSizeExclusions();
 loadPrefSizes();
 loadColors();
