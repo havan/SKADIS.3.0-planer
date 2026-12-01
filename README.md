@@ -2,7 +2,16 @@
 
 Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a 3D-printable modular pegboard system by [AdamKozakGrafika](https://makerworld.com/ru/models/2572477-ikea-skadis-modular-pegboard-3-0).
 
-🔗 **[Open Planner →](https://deart2k.github.io/SKADIS.3.0-planer/)**
+🔗 **[Open Planner →](https://havan.github.io/SKADIS.3.0-planer/)**
+
+> This fork of [deart2k/SKADIS.3.0-planer](https://github.com/deart2k/SKADIS.3.0-planer) combines features from several other forks, kept as a single offline HTML file:
+> [sergey12313](https://github.com/sergey12313/SKADIS.3.0-planer) (filament colours, symmetric layouts, config export/import, RU),
+> [Ttawannn](https://github.com/Ttawannn/SKADIS.3.0-planer) (manual mount points, connector modes, tooltips),
+> [aproxis](https://github.com/aproxis/SKADIS.3.0-planer) (connector test fixtures),
+> [marchershey](https://github.com/marchershey/SKADIS.3.0-planer) (keyboard resizing, sidebar scrolling),
+> [nerdherder03](https://github.com/nerdherder03/SKADIS.3.0-planer) (printer bed naming, max part size) and
+> [lekogm](https://github.com/lekogm/SKADIS.3.0-planer) (mm/inch input, wall sections, print tracking, filament estimate, Bambu presets).
+> `main` tracks upstream; this branch (`havan-main`) is the published version.
 
 ---
 
