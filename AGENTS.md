@@ -37,6 +37,8 @@ then runs:
      brackets. Do not tile rows independently or merge neighboring panels: panel edges
      and connector positions must remain aligned as continuous vertical/horizontal lines.
    - `computeConnectors(...)` / `computeSeams(...)` derive ornaments from actual modules.
+     `connectorNodes()` lists every interior grid node where ≥2 modules meet, flagged
+     `corner` (a corner of some touching module) and `mount` (a bracket touches it).
 3. `computeBOM(lay, pts)` groups modules, counts brackets and connectors, and resolves
    plate numbers via `plateFor()` / `connectorInfo()`.
 4. Rendering: `drawBoard`, `drawMount`, `renderBOM`, `renderCatalog`,
@@ -62,9 +64,19 @@ then runs:
 - **Grid continuity**: use common column and row cuts throughout the board. Do not
   merge adjacent modules or independently tile mount rows; either breaks straight
   panel-edge lines and removes expected connector points.
-- **Connectors** must only be placed at real module corners. **Seams** must only follow
-  real module edges. Never go back to a global boundary cross-product: it creates
-  floating dots/lines when rows and columns do not align.
+- **Connectors** go only on interior grid nodes where ≥2 modules meet (every module
+  has a socket each 40 mm along inner-facing edges, none on the board's outer edge).
+  `CONN_MODE === 'corner'` keeps nodes that are a corner of at least one module;
+  `'all'` keeps every node. Nodes touching a bracket go to `lay.mountConns` (built
+  into the distance connector, not printed). **Seams** must only follow real module
+  edges. Never go back to a global boundary cross-product: it creates floating
+  dots/lines when rows and columns do not align. `tests/connector-engine.test.js`
+  checks the connector engine against an independent oracle.
+- **Mount cells**: a centre cell is a bracket only if a mount point sits exactly
+  there (`midCells`), not merely because a mount column crosses a mount row.
+- **Manual mount points** (`ADD`, keys `"x,y"`) are always active and override
+  exclusions. `mountKeyAt()` decides whether a grid node can hold a bracket at all
+  (it encodes the dead-zone rule); invalid manual points are dropped.
 - `computeMountPts` drops stale exclusions if a position no longer exists. Keep that
   behaviour: exclusions are stored in cell coordinates and density/board changes can
   invalidate them.
@@ -84,6 +96,8 @@ then runs:
 | `skadis-lang` | `en` / `ru` |
 | `skadis-theme` | `light` or empty for dark |
 | `skadis-excl` | JSON `{x:[], y:[], p:["x,y"]}` mount exclusions |
+| `skadis-add` | JSON array of user-placed mount points `"x,y"` |
+| `skadis-conn` | connector mode `corner` / `all` |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
 | `skadis-colors` | JSON `{palette:["#rrggbb"], selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
@@ -91,7 +105,8 @@ then runs:
 Exported config (`exportConfig`, version 1) contains: `variant`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
-`mountExclusions {columns, rows, points}`, `sizeExclusions`, `preferredSizes`, and
+`mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,
+`sizeExclusions`, `preferredSizes`, and
 `colors {palette, selected, assignments}`. `importConfig` parses a file, then
 `applyConfig` validates/clamps values and rebuilds the layout. Keep both import
 and export in sync if the schema changes; bump `version` when incompatible.
@@ -123,6 +138,12 @@ and export in sync if the schema changes; bump `version` when incompatible.
   etc.) and inline styles only for one-off layout, matching the surrounding code.
 
 ## How to test changes
+
+### 0. Unit tests
+
+```bash
+node tests/connector-engine.test.js
+```
 
 ### 1. Syntax check (fast)
 

@@ -17,6 +17,8 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Filament colors** *(added 2026-11-15)* — paint every panel with a filament color, build a palette, use symmetric colour presets; saved in the config
 - 🆕 **Config export / import** *(added 2026-11-15)* — save the whole plan (variant, board size, mount spacing and row count, all exclusions, colours) to a JSON file and load it back later or on another device
 - 🆕 **Mount exclusions** *(added 2026-04-11)* — skip individual mount points, whole rows, or whole columns (e.g. when a wire runs behind that part of the wall)
+- 🆕 **Manual mount points** — click any grid intersection to add a mount point, or remove an automatic one
+- 🆕 **Connector modes & tooltips** — connectors are placed only where the model has sockets; choose *Corners only* or *All points*; hover mount points and connectors on the board for details
 
 ## How to use
 
@@ -134,11 +136,25 @@ The system uses four different border module types — they are not interchangea
 
 ## Wall mounting
 
-### Mount exclusions 🆕
+### Mount points: exclusions & manual placement 🆕
 
-> **New in 2026-04-11** — skip mount points where you can't anchor to the wall (e.g. hidden wires or pipes).
+Mount points are placed automatically from the mount spacing and row count. Pick a mode in the **Mount points** panel and click on the front view to change them:
 
-Pick a mode (`Column` / `Row` / `Point`) in the sidebar and click a mount point on the front view to toggle it. Click an excluded point again to bring it back. The selected items appear as chips below the mode buttons; press *Clear* to reset everything. Exclusions are persisted in `localStorage` and reset automatically when the board size changes.
+- **Manual** — click any grid intersection to add a mount point (orange `+` on hover), or click an existing one — automatic or yours — to remove it (red `×`). User-placed points get an accent ring and are listed as chips.
+- **Column** / **Row** / **Point** — skip a whole column, a whole row, or a single automatic point (e.g. where a wire or pipe runs in the wall). Click an excluded point again to bring it back.
+
+Manual points override exclusions. Everything is persisted in `localStorage` and resets when the board size changes; press *clear* to reset it yourself.
+
+### Connectors
+
+Connector sockets were checked against the model STLs: every module has a socket at each 40mm grid point of its edges that face other modules, and none on the board's outer edge. So connectors are only placed on **interior** grid points where two or more modules meet:
+
+- **Corners only** (default) — only where module corners meet. Fewest parts to print.
+- **All points** — every socket, also every 40mm along shared edges and at T-junctions. Stiffer board, several times more connectors.
+
+Around brackets no separate connectors are needed: each distance connector (mounting.3mf pl. 05–07) has connector blocks built in. They are drawn as teal dots and are not counted in the print list.
+
+Hover a mount point or connector on the front view to see its plates and which modules it joins.
 
 ### Mount parts
 
@@ -164,6 +180,18 @@ The planner is a **single self-contained HTML file** — no dependencies, no bui
 | `README.md` | This file |
 | `AGENTS.md` | Developer/agent notes: architecture, invariants, testing checklist |
 | `docs/edge-inset-future.md` | Postponed edge-inset feature notes |
+| `tests/connector-engine.test.js` | Connector placement tests (Node, no dependencies) |
+| `tests/fixtures/` | 3MF geometry sampling used to verify connector positions |
+
+## Testing
+
+```bash
+node tests/connector-engine.test.js
+```
+
+The test extracts `connectorNodes()` / `computeConnectors()` from `index.html` and checks them against an independent pairwise shared-edge oracle on 2,000 deterministic random tilings, plus fixed cases (single module, long seam, cross and T-junctions, bracket nodes).
+
+`tests/fixtures/mini_connector_geometry_checks.csv` — per-plate connector footprint sampling from the Mini 3MF (224 perimeter nodes checked, 190 accept; the seam node grid steps every 40 mm). `tests/fixtures/mini_verified_plate_catalog.csv` — measured Mini plate inventory (26 module meshes plus 25 connectors on plate 26).
 
 ## 3D model
 
