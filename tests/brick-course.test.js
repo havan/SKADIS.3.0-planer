@@ -71,4 +71,39 @@ for (const [name, allowed] of Object.entries(SETS)) {
     checked++;
   }
 }
-console.log(JSON.stringify({ widthsChecked: checked, bruteForceChecked: brute }));
+// Largest-parts mode: any order of pieces. Never more aligned seams or
+// more pieces than the symmetric row, and never more pieces than needed
+// for the stagger it achieves (brute force on small widths).
+function bruteBest(total, allowed, avoid) {
+  let best = null;
+  const rec = (left, acc) => {
+    if (left < 0) return;
+    if (left === 0) {
+      const c = [hits(acc, avoid), acc.length];
+      if (!best || c[0] < best[0] || (c[0] === best[0] && c[1] < best[1])) best = c;
+      return;
+    }
+    for (const s of allowed) rec(left - s, [...acc, s]);
+  };
+  rec(total, []);
+  return best;
+}
+let largestChecked = 0;
+for (const [name, allowed] of Object.entries(SETS)) {
+  for (let total = 1; total <= 148; total++) {
+    const avoid = seamsOf(brickCourse(total, allowed, new Set()));
+    const pal = brickCourse(total, allowed, avoid);
+    const big = brickCourse(total, allowed, avoid, true, seamsOf(pal));
+    assert.strictEqual(big.reduce((a, b) => a + b, 0), total, `largest ${name} ${total}: wrong width ${big}`);
+    assert.ok(big.every(s => allowed.includes(s)), `largest ${name} ${total}: size not allowed ${big}`);
+    const [hb, hp] = [hits(big, avoid), hits(pal, avoid)];
+    assert.ok(hb < hp || (hb === hp && big.length <= pal.length), `largest ${name} ${total}: worse than symmetric (${big} vs ${pal})`);
+    if (total <= 16) {
+      const [bh, bn] = bruteBest(total, allowed, avoid);
+      assert.deepStrictEqual([hb, big.length], [bh, bn], `largest ${name} ${total}: ${big} not optimal`);
+    }
+    largestChecked++;
+  }
+}
+
+console.log(JSON.stringify({ widthsChecked: checked, bruteForceChecked: brute, largestChecked }));

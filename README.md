@@ -61,6 +61,8 @@ Standard includes all mini plates (for modules ≤160mm) plus larger sizes. XL i
 
 **Brick** (*Board → Panel pattern*) staggers the rows. Rows without brackets are tiled on their own so that their vertical seams avoid the seams of the rows (or border modules) above and below, like a brick wall. Long straight seams act as hinges held only by connectors; staggering them should make the board stiffer. Rows that hold brackets keep their bracket positions, and the border modules are unchanged. Panels can now span the mount columns between bracket rows, so brick layouts often need *fewer* panels than grid, but more connectors (every T-junction is a module corner). Brick layouts are symmetric left–right only.
 
+**Largest parts (may break symmetry)** — checkbox under the pattern, works with both patterns. By default each stretch between brackets is tiled as a mirror image (e.g. 80 + 200 + 80). With this option the planner uses the fewest, largest panels even if the board is no longer symmetric (e.g. 240 + 120), for widths and heights. In brick mode equal rows alternate sides (240 + 120, then 120 + 240). The 40 mm edge strip always stays: the model's edge modules (side 40 × N, top/bottom N × 40) are the only parts with a closed outer edge.
+
 ### Units & wall sections 🆕
 
 The layout always works in 40mm SKADIS cells. Use the **mm / in** toggle next to *Board size* to type sizes in millimetres or inches: the typed size is rounded to the nearest cell, and the hint below shows the printable size and how far it is from what you typed. Lengths and areas across the planner follow the selected unit; module sizes and plate data stay in mm. On first visit the unit follows the browser locale (inches for `en-US`).
@@ -103,7 +105,7 @@ The mount grid is built so that the spans between mounts form a palindrome aroun
 
 - printer bed size (Mini / Standard / XL) and max part width/height
 - printing progress
-- panel pattern (grid / brick)
+- panel pattern (grid / brick) and the largest-parts option
 - display unit and every wall section (size, requested size, mount rows, mount changes, paint); the top-level size fields describe the selected wall so older versions can still read the file
 - board width and height
 - horizontal mount spacing and number of vertical mount rows

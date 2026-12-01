@@ -85,6 +85,12 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
   `segsWithAllowed()`. Grid continuity and vertical symmetry intentionally do not
   hold in brick mode; coverage, exclusions, left-right symmetry and connector rules
   still do. `tests/brick-course.test.js` checks the row tiler.
+- **Largest parts** (`LARGEST_PARTS`): `segsWithAllowed()` tiles the centre span with
+  `tileSpan()` instead of `palTile()`, and `brickCourse(..., largest, weak)` drops the
+  palindrome requirement (cost: aligned seams, pieces, larger pieces, then seams shared
+  with the previous bracket-free row so equal rows flip sides). Mirror symmetry is not
+  expected in this mode; coverage and exclusions are. Edge modules stay 1 cell deep —
+  the model has no wider side/top/bottom parts.
 - **Grid continuity** (grid pattern): use common column and row cuts throughout the board. Do not
   merge adjacent modules or independently tile mount rows; either breaks straight
   panel-edge lines and removes expected connector points.
@@ -134,6 +140,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-walls` | JSON `{active, walls:[{wC,hC,rowsV,reqW,reqH,excl:{x,y,p},add,paint}]}` |
 | `skadis-conn` | connector mode `corner` / `all` |
 | `skadis-pattern` | panel pattern `grid` / `brick` |
+| `skadis-largest` | `1` = largest-parts option on |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
 | `skadis-colors` | JSON `{palette:["#rrggbb"], names:{"#rrggbb":"name"}, selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
@@ -142,7 +149,7 @@ Exported config (`exportConfig`, version 1) contains: `variant`,
 `maxPartWidthCells`, `maxPartHeightCells`, `printProgress`, `unit`, `activeWall`, `walls[]`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
-`mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`, `pattern`,
+`mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`, `pattern`, `largestParts`,
 `sizeExclusions`, `preferredSizes`, and
 `colors {palette, selected, names, assignments}`. `importConfig` parses a file, then
 `applyConfig` validates/clamps values and rebuilds the layout. Keep both import
