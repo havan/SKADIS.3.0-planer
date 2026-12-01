@@ -3095,7 +3095,7 @@ function rr(ctx,x,y,w,h,r){
 function diam(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();}
 function csz(wC,hC,maxW,maxH){return Math.max(5,Math.min(34,Math.floor(Math.min((maxW-80)/wC,(maxH-60)/hC))));}
 function canvasMaxW(){return Math.min(window.innerWidth<=768?window.innerWidth-36:window.innerWidth-340,1500);}
-function trimNum(v, places){return v.toFixed(places).replace(/\.?0+$/,'');}
+function trimNum(v, places){const s=v.toFixed(places);return s.includes('.')?s.replace(/\.?0+$/,''):s;}
 function fmtMetric(mm){if(mm>=1000)return trimNum(mm/1000,2)+' '+t('unitM');if(mm>=100)return Math.round(mm/10)+' '+t('unitCm');return Math.round(mm)+' '+t('mm');}
 function fmtImperial(mm){const i=mm/25.4;if(i>=120)return trimNum(i/12,i>=240?1:2)+' '+t('unitFt');return trimNum(i,i>=10?1:2)+' '+t('unitIn');}
 function fmt(mm){return UNIT==='imperial'?fmtImperial(mm):fmtMetric(mm);}
