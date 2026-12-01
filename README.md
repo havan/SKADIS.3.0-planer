@@ -18,12 +18,13 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Config export / import** *(added 2026-11-15)* — save the whole plan (variant, board size, mount spacing and row count, all exclusions, colours) to a JSON file and load it back later or on another device
 - 🆕 **Mount exclusions** *(added 2026-04-11)* — skip individual mount points, whole rows, or whole columns (e.g. when a wire runs behind that part of the wall)
 - 🆕 **Manual mount points** — click any grid intersection to add a mount point, or remove an automatic one
+- 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
 - 🆕 **Connector modes & tooltips** — connectors are placed only where the model has sockets; choose *Corners only* or *All points*; hover mount points and connectors on the board for details
 
 ## How to use
 
 1. Choose **print bed variant** — Mini, Standard, or XL (see below)
-2. Set board **width** and **height** using the sliders (in 40mm cells)
+2. Set board **width** and **height** using the sliders (in 40mm cells), or the arrow keys — `←` `→` for width, `↑` `↓` for height, one cell per press
 3. In **Panel sizes**, click any size your printer can't handle to exclude it (see below)
 4. Set **horizontal mount spacing** and choose the **number of interior vertical mount rows**; top and bottom rows stay fixed
 5. Switch between **Board layout**, **Wall mounting**, **Parts catalog** and **Filament colors** tabs
