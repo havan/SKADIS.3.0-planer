@@ -19,6 +19,9 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Mount exclusions** *(added 2026-04-11)* — skip individual mount points, whole rows, or whole columns (e.g. when a wire runs behind that part of the wall)
 - 🆕 **Manual mount points** — click any grid intersection to add a mount point, or remove an automatic one
 - 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
+- 🆕 **Drag to resize** — drag the right edge, bottom edge or corner of the board; mount point changes are kept where they still fit, with Undo if any are dropped
+- 🆕 **Typed values** — every slider has a text field next to it; type a value, or use `↑` `↓` in the field
+- 🆕 **Three-column layout** — setup on the left (collapsible groups), the board in the middle sized to fit the screen, totals and the print list on the right
 - 🆕 **Imperial / metric input** — type the board size in millimetres or inches; it is rounded to the nearest 40mm cell and the difference is shown
 - 🆕 **Wall sections** — plan several wall areas in one project; totals, print list and catalog combine them
 - 🆕 **Filament estimate** — grams and spools per painted colour; Bambu Lab filament presets for the palette
@@ -28,20 +31,20 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 ## How to use
 
 1. Choose your **printer bed size** — Mini, Standard, or XL (see below), and optionally lower the **max part size** width/height
-2. Set board **width** and **height** using the sliders (in 40mm cells), the arrow keys — `←` `→` for width, `↑` `↓` for height, one cell per press — or type a size in **mm** or **in** (toggle next to *Board size*)
+2. Set board **width** and **height**: type a size in **mm** or **in** (toggle next to *Board size*), drag the sliders or the board's edges, or use the arrow keys — `←` `→` for width, `↑` `↓` for height, one 40mm cell per step
 3. Add **wall sections** if your project spans several wall areas
 4. In **Panel sizes**, click any size your printer can't handle to exclude it (see below)
 5. Set **horizontal mount spacing** and choose the **number of interior vertical mount rows**; top and bottom rows stay fixed
 6. Switch between **Board layout**, **Wall mounting**, **Parts catalog** and **Filament colors** tabs
 7. Paint panels with filament colours in **Filament colors** (or apply a preset)
-8. Use the **Print list** in the sidebar as your shopping/printing checklist
+8. Use the **Print list** in the right column as your shopping/printing checklist; **Export / Import** in the header save or load the whole plan
 9. Use **Configuration → Export / Import** to save or restore the whole plan
 10. Toggle **RU / EN** in the top-right corner to switch language (the first visit follows the browser locale)
 11. Toggle **☀ / ☾** to switch between dark and light themes
 
 ## Printer bed size
 
-The 3D model comes in three package variants for different printer build plate sizes. The planner supports all three — switch via the **Printer bed size** selector at the top of the sidebar.
+The 3D model comes in three package variants for different printer build plate sizes. The planner supports all three — switch via the **Printer bed size** selector in the *Printer* group at the top of the left column.
 
 | Variant | Max module size | Build plate | Module file | Plates |
 |---|---|---|---|---|
@@ -169,7 +172,7 @@ Mount points are placed automatically from the mount spacing and row count. Pick
 - **Manual** — click any grid intersection to add a mount point (orange `+` on hover), or click an existing one — automatic or yours — to remove it (red `×`). User-placed points get an accent ring and are listed as chips.
 - **Column** / **Row** / **Point** — skip a whole column, a whole row, or a single automatic point (e.g. where a wire or pipe runs in the wall). Click an excluded point again to bring it back.
 
-Manual points override exclusions. Everything is persisted in `localStorage` and resets when the board size changes; press *clear* to reset it yourself.
+Manual points override exclusions. Everything is persisted in `localStorage`. Changing the board size keeps these changes where they still fit (positions count from the top-left corner); if a resize removes any, a message offers **Undo**. Press *clear* to reset them yourself.
 
 ### Connectors
 

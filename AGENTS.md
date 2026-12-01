@@ -41,7 +41,11 @@ then runs:
      `corner` (a corner of some touching module) and `mount` (a bracket touches it).
 3. `computeBOM(lay, pts)` groups modules, counts brackets and connectors, and resolves
    plate numbers via `plateFor()` / `connectorInfo()`.
-4. Rendering: `drawBoard`, `drawMount`, `renderBOM`, `renderCatalog`,
+4. Layout: `#setup` (collapsible `details.grp` groups) | `main` (tabs + canvases) |
+   `#output` (totals, print list). Canvases size themselves with `canvasBox()` from the
+   space actually left in `main`; every slider has a typed field (`NUM_FIELDS`,
+   board size uses `sizeFromInput`).
+5. Rendering: `drawBoard`, `drawMount`, `renderBOM`, `renderCatalog`,
    `renderExclusions`, `renderSizeExclusions`, `renderPalette`, `drawColorView`.
    `drawColorView` is the interactive paint canvas for the **Filament colors** tab.
 
@@ -94,6 +98,12 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 - `computeMountPts` drops stale exclusions if a position no longer exists. Keep that
   behaviour: exclusions are stored in cell coordinates and density/board changes can
   invalidate them.
+- **Resizing keeps mount edits**: size changes go through `sizeChanged()`, never a
+  clear. One gesture (slider drag, key repeat, board-edge drag) is a resize session:
+  every step restores `EXCL`/`ADD` from the snapshot taken at its start (the active
+  wall as of the last `go()`), so shrinking and growing back loses nothing.
+  `endResizeSession()` saves and, if edits were pruned, shows an Undo toast.
+  While dragging the board edge, `BOARD_DRAG.C` freezes the cell size.
 - The dead-zone filter in `computeMountPts` (positions 1 / `total-1`) is load-bearing —
   see `docs/edge-inset-future.md`. Do not remove it without re-testing all variants.
 
@@ -109,6 +119,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-gap-h` | horizontal mount gap in cells (40 mm steps); old density keys are migrated as fallbacks |
 | `skadis-rows-v` | number of interior vertical mount rows; legacy `skadis-gap-v` and density keys are migrated |
 | `skadis-lang` | `en` / `ru` |
+| `skadis-ui-open` | JSON `{groupId: bool}` — which setup groups are expanded |
 | `skadis-theme` | `light` or empty for dark |
 | `skadis-excl` | JSON `{x:[], y:[], p:["x,y"]}` mount exclusions |
 | `skadis-add` | JSON array of user-placed mount points `"x,y"` |

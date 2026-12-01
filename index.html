@@ -33,7 +33,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:16px}
-.app{display:grid;grid-template-columns:320px 1fr;grid-template-rows:54px 1fr;height:100vh;overflow:hidden}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr) 340px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"h h h" "s m o";height:100vh;overflow:hidden}
+header{grid-area:h}
+#setup{grid-area:s;border-right:1px solid var(--b1)}
+#output{grid-area:o;border-left:1px solid var(--b1)}
+main{grid-area:m}
 header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--b1);background:var(--s1)}
 .logo{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--acc);letter-spacing:.07em}
 .logo b{color:var(--t3);font-weight:400}
@@ -49,29 +53,42 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;
 .kbdrow+.kbdrow{margin-top:5px}
 .kbdrow span{margin-left:5px;color:var(--t2)}
 .kbdrow kbd{font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--b2);border-bottom-width:2px;border-radius:3px;padding:1px 5px;color:var(--t1)}
-aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden}
-/* The print list is the only part of the sidebar that scrolls: hovering a part
-   on the board scrolls its row into view, and that used to drag the whole
-   sidebar with it, pushing the size and module-set controls off the top.
-   It takes the height left over below the controls; on a viewport too short
-   for that, min-height keeps a usable list and the controls scroll on their own. */
-.sc-controls{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
-.sc-scroll{flex:1 1 0px;min-height:min(45vh,420px);display:flex;flex-direction:column}
-.sc-scroll>.panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-#bom{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
+/* Three columns: setup (inputs) | canvas | output (totals + print list).
+   Each side column is one scroll area; nothing inside them scrolls on its own. */
+aside{background:var(--s1);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
+.grp{border-bottom:1px solid var(--b1)}
+.grp>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(-45deg);transition:transform .12s;flex-shrink:0}
+.grp[open]>summary::before{transform:rotate(45deg)}
+.grp>summary:hover .grp-t{color:var(--t1)}
+.grp-t{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--t2);letter-spacing:.12em;text-transform:uppercase}
+.grp-s{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.grp[open] .grp-s{display:none}
+.grp .panel{border-bottom:none;padding:2px 16px 14px}
+.grp .ptitle{font-size:10px;margin-bottom:8px;color:var(--t3)}
+.hbtn{font-family:var(--mono);font-size:12px;background:var(--s3);border:1px solid var(--b2);border-radius:5px;padding:5px 11px;color:var(--t1);cursor:pointer;transition:border-color .12s}
+.hbtn:hover{border-color:var(--acc)}
+.toast{position:fixed;top:62px;right:18px;z-index:60;max-width:360px;background:var(--s2);border:1px solid var(--b2);border-radius:6px;padding:8px 12px;font-size:12px;line-height:1.5;color:var(--t2);box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s}
+.toast.show{opacity:1;visibility:visible;transform:none}
+.toast.err{border-color:var(--acc);color:var(--acc)}
+.toast-act{margin-left:10px;font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--acc);border-radius:4px;padding:3px 9px;color:var(--acc);cursor:pointer}
+.toast-act:hover{background:var(--acc);color:#fff}
 .panel{padding:13px 15px;border-bottom:1px solid var(--b1)}
 .ptitle{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}
 .srow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
 .srow label{font-size:13px;color:var(--t2);width:55px;flex-shrink:0}
 .srow input[type=range]{flex:1;accent-color:var(--acc);cursor:pointer}
-.vbadge{font-family:var(--mono);font-size:12px;font-weight:500;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--acc);min-width:60px;text-align:right}
-.shint{font-size:11px;color:var(--t3);padding-left:62px;margin-top:-4px;margin-bottom:7px}
+.shint{font-size:11px;color:var(--t3);padding-left:62px;margin-top:-3px;margin-bottom:8px}
 .shint b{color:var(--acc2);font-weight:500}
-.size-wrap{display:flex;align-items:center;background:var(--s3);border:1px solid var(--b1);border-radius:3px;min-width:84px}
-.size-wrap:focus-within{border-color:var(--acc)}
-.size-input{width:56px;background:transparent;border:none;padding:2px 2px 2px 7px;color:var(--acc);font-family:var(--mono);font-size:12px;font-weight:500;text-align:right}
-.size-input:focus{outline:none}
-.unit-label{font-family:var(--mono);font-size:11px;color:var(--t3);padding:0 6px 0 3px}
+/* Typed value next to a slider. Looks like a text field (inset, darker than
+   the panel, text cursor) so it reads as editable, not as a label. */
+.field{display:flex;align-items:center;flex-shrink:0;width:96px;height:28px;background:var(--bg);border:1px solid var(--b2);border-radius:4px;cursor:text;transition:border-color .12s,box-shadow .12s}
+.field:hover{border-color:var(--t3)}
+.field:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px rgba(229,92,37,.22)}
+.field input{flex:1;min-width:0;width:100%;height:100%;background:transparent;border:none;padding:0 3px 0 8px;color:var(--t1);font-family:var(--mono);font-size:13px;font-weight:500;text-align:right}
+.field input:focus{outline:none}
+.field .fu{font-family:var(--mono);font-size:11px;color:var(--t3);padding:0 8px 0 2px;white-space:nowrap}
 .unit-seg{display:flex;gap:1px;background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:1px;margin-left:auto}
 .unit-seg button{font-family:var(--mono);font-size:10px;background:none;border:none;border-radius:3px;padding:2px 7px;color:var(--t3);cursor:pointer;letter-spacing:0;text-transform:none}
 .unit-seg button.on{background:var(--s3);color:var(--acc)}
@@ -105,7 +122,6 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .szstar.on{color:var(--acc)}
 .szchip.pref{border-color:var(--acc);color:var(--t1)}
 .szwarn{font-size:11px;color:var(--acc2);line-height:1.5;margin-top:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--acc2);border-radius:4px}
-.szscroll{max-height:250px;overflow-y:auto;padding-right:2px;scrollbar-width:thin}
 .cfgbtn{flex:1;font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--b1);border-radius:4px;padding:6px 8px;color:var(--t1);cursor:pointer;transition:all .12s}
 .cfgbtn:hover{border-color:var(--acc);color:var(--acc)}
 .cfgbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -122,9 +138,9 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .curcolor{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--b2);vertical-align:-3px;margin-right:4px}
 #cvcolor{touch-action:none}
 .density-info{font-size:12px;color:var(--acc2);margin-top:6px;font-family:var(--mono)}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .sc{background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:7px 9px}
-.sv{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--t1)}
+.sv{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--t1);white-space:nowrap}
 .sl{font-size:11px;color:var(--t3);margin-top:1px}
 .bsec{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:8px 0 3px;border-top:1px solid var(--b1)}
 .bsec:first-child{border-top:none;padding-top:0}
@@ -149,7 +165,7 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .overall-progress-done{background:#3eaa65}
 .overall-progress-sent{background:var(--acc2)}
 .overall-progress-detail{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:5px}
-main{overflow:auto;display:flex;flex-direction:column}
+main{overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--b1);flex-shrink:0}
 .tab{padding:10px 15px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;border:none;background:none;font-family:var(--sans);white-space:nowrap;transition:all .12s}
 .tab.on{color:var(--t1);border-bottom:2px solid var(--acc)}
@@ -182,16 +198,25 @@ canvas{display:block}
 .pcs{font-family:var(--mono);font-size:11px;color:var(--t3);text-align:center}
 .pcp{font-size:11px;color:var(--acc2);text-align:center}
 .pcc{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--acc);background:var(--bg);border:1px solid var(--b1);border-radius:8px;padding:1px 6px}
+/* Medium screens: setup and output stack in the left column and scroll with
+   the page; the canvas column stays pinned next to them. */
+@media(max-width:1199px){
+  .app{grid-template-columns:320px minmax(0,1fr);grid-template-rows:54px auto auto;grid-template-areas:"h h" "s m" "o m";height:auto;overflow:visible}
+  header{position:sticky;top:0;z-index:20}
+  aside{overflow:visible}
+  #output{border-left:none;border-right:1px solid var(--b1);border-top:1px solid var(--b1)}
+  main{position:sticky;top:54px;height:calc(100vh - 54px);align-self:start}
+}
 @media(max-width:768px){
-  .app{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"h" "s" "m" "o"}
   aside,main{min-width:0}
-  header{gap:8px;padding:0 12px}
+  header{gap:8px;padding:0 12px;position:static;flex-wrap:wrap;min-height:54px}
   .sub{display:none}
   .kbdwrap{display:none} /* arrow-key hint is desktop-only */
-  .hbadge{font-size:11px;padding:2px 6px}
-  aside{border-right:none;border-bottom:1px solid var(--b1);overflow:visible}
-  .sc-controls{overflow:visible}
-  .sc-scroll{display:none}
+  .hbadge{display:none}
+  .hbtn{padding:4px 8px;font-size:11px}
+  #setup,#output{border:none;border-bottom:1px solid var(--b1)}
+  main{position:static;height:auto;overflow:visible}
   .panel{padding:10px 12px}
   .srow input[type=range]{padding:8px 0}
   .var-btn{min-height:38px;font-size:11px}
@@ -211,6 +236,9 @@ canvas{display:block}
   <a href="https://makerworld.com/ru/models/2572477-ikea-skadis-modular-pegboard-3-0" target="_blank" rel="noopener" style="text-decoration:none"><div class="logo" style="transition:opacity .15s" onmouseover="this.style.opacity='.65'" onmouseout="this.style.opacity='1'">SKADIS<b>.3.0</b></div></a>
   <div class="sub" data-i18n="subtitle">Planner · Model by AdamKozakGrafika</div>
   <div class="hbadge" id="hbadge">–</div>
+  <button class="hbtn" type="button" onclick="exportConfig()" data-i18n="cfgExport" data-tip="cfgHint">Export</button>
+  <button class="hbtn" type="button" onclick="document.getElementById('cfgFile').click()" data-i18n="cfgImport" data-tip="cfgHint">Import</button>
+  <input type="file" id="cfgFile" accept="application/json,.json" style="display:none" onchange="importConfig(event)">
   <button id="langbtn" onclick="toggleLang()" style="margin-left:8px;font-family:var(--mono);font-size:13px;font-weight:600;background:var(--s3);border:1px solid var(--b2);border-radius:5px;padding:5px 12px;color:var(--t1);cursor:pointer;transition:all .12s" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--b2)'">RU</button>
   <button id="themebtn" onclick="toggleTheme()" style="font-size:16px;background:var(--s3);border:1px solid var(--b2);border-radius:5px;padding:4px 10px;color:var(--t1);cursor:pointer;transition:all .12s;line-height:1" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--b2)'"></button>
   <div class="kbdwrap">
@@ -219,117 +247,86 @@ canvas{display:block}
       <div class="kbdtitle" data-i18n="kbdTitle">Resize the board</div>
       <div class="kbdrow"><kbd>&#8592;</kbd><kbd>&#8594;</kbd><span data-i18n="width">Width</span></div>
       <div class="kbdrow"><kbd>&#8593;</kbd><kbd>&#8595;</kbd><span data-i18n="height">Height</span></div>
+      <div class="kbdrow" style="color:var(--t2)"><span data-i18n="kbdDrag" style="margin-left:0">…or drag the board edges</span></div>
     </div>
   </div>
 </header>
-<aside>
-  <div class="sc-controls">
-  <div class="panel">
-    <div class="ptitle" data-i18n="variant">Printer bed size</div>
-    <div class="var-seg">
-      <button class="var-btn bed-btn on" onclick="setVariant('mini')" id="vb-mini"><span data-i18n="bedMini">Mini</span><span class="var-bed">~180×180</span></button>
-      <button class="var-btn bed-btn"    onclick="setVariant('standard')" id="vb-standard"><span data-i18n="bedStd">Standard</span><span class="var-bed">~256×256</span></button>
-      <button class="var-btn bed-btn"    onclick="setVariant('xl')" id="vb-xl"><span data-i18n="bedXl">XL</span><span class="var-bed">~350×350</span></button>
+<aside id="setup">
+  <details class="grp" id="g-printer" open>
+    <summary><span class="grp-t" data-i18n="grpPrinter">Printer</span><span class="grp-s" id="gs-printer"></span></summary>
+    <div class="panel">
+      <div class="ptitle" data-i18n="variant">Printer bed size</div>
+      <div class="var-seg">
+        <button class="var-btn bed-btn on" onclick="setVariant('mini')" id="vb-mini"><span data-i18n="bedMini">Mini</span><span class="var-bed">~180×180</span></button>
+        <button class="var-btn bed-btn"    onclick="setVariant('standard')" id="vb-standard"><span data-i18n="bedStd">Standard</span><span class="var-bed">~256×256</span></button>
+        <button class="var-btn bed-btn"    onclick="setVariant('xl')" id="vb-xl"><span data-i18n="bedXl">XL</span><span class="var-bed">~350×350</span></button>
+      </div>
+      <div class="shint" id="varHint" style="padding-left:0;margin-top:6px"></div>
     </div>
-    <div class="shint" id="varHint" style="padding-left:0;margin-top:6px"></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="partSize">Max part size</span><span class="info" data-tip="partSizeHint">i</span></div>
-    <div class="srow"><label data-i18n="width">Width</label><input type="range" id="mws" min="1" max="4" value="4" oninput="onMaxPartChange()"><div class="vbadge" id="mwv">—</div></div>
-    <div class="srow"><label data-i18n="height">Height</label><input type="range" id="mhs" min="1" max="4" value="4" oninput="onMaxPartChange()"><div class="vbadge" id="mhv">—</div></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px">
-      <span data-i18n="boardSize">Board size</span><span class="info" data-tip="sizeHint">i</span>
-      <div class="unit-seg"><button type="button" id="ub-metric" onclick="setUnit('metric')">mm</button><button type="button" id="ub-imperial" onclick="setUnit('imperial')">in</button></div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="partSize">Max part size</span><span class="info" data-tip="partSizeHint">i</span></div>
+      <div class="srow"><label for="mwi" data-i18n="width">Width</label><input type="range" id="mws" min="1" max="4" value="4" oninput="onMaxPartChange()"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="mwi" onfocus="this.select()" onchange="numCommit('mwi')" onkeydown="numKey(event,'mwi')"><span class="fu" id="mwu"></span></span></div>
+      <div class="srow"><label for="mhi" data-i18n="height">Height</label><input type="range" id="mhs" min="1" max="4" value="4" oninput="onMaxPartChange()"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="mhi" onfocus="this.select()" onchange="numCommit('mhi')" onkeydown="numKey(event,'mhi')"><span class="fu" id="mhu"></span></span></div>
     </div>
-    <div class="srow"><label data-i18n="width">Width</label><input type="range" id="ws" min="3" max="150" value="20" oninput="sizeFromSlider('w')"><span class="size-wrap"><input class="size-input" type="text" inputmode="decimal" id="wi" onchange="sizeFromInput('w')" onkeydown="sizeInputKey(event,'w')"><span class="unit-label" id="wu">mm</span></span></div>
-    <div class="shint" id="wh"></div>
-    <div class="srow"><label data-i18n="height">Height</label><input type="range" id="hs" min="3" max="150" value="15" oninput="sizeFromSlider('h')"><span class="size-wrap"><input class="size-input" type="text" inputmode="decimal" id="hi" onchange="sizeFromInput('h')" onkeydown="sizeInputKey(event,'h')"><span class="unit-label" id="hu">mm</span></span></div>
-    <div class="shint" id="hh"></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="wallSections">Wall sections</span><span class="info" data-tip="wallHint">i</span></div>
-    <div class="wall-list" id="wallList"></div>
-    <button class="add-wall" type="button" onclick="addWall()" data-i18n="addWall">+ Add wall</button>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px">
-      <span data-i18n="sizes">Panel sizes</span><span class="info" data-tip="sizesHint">i</span>
-      <button id="sizesClear" onclick="clearSizeExclusions()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="sizesClear">clear</button>
-    </div>
-    <div id="sizeList"></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="mountDensity">Mount density</span><span class="info" data-tip="vertHint">i</span></div>
-    <div class="srow">
-      <label data-i18n="densH">Horiz.</label>
-      <input type="range" id="gaph" min="4" max="20" step="1" value="10" oninput="go()">
-      <div class="vbadge" id="ghv">—</div>
-    </div>
-    <div class="srow">
-      <label data-i18n="densV">Vert.</label>
-      <input type="range" id="rowsv" min="0" max="4" step="1" value="2" oninput="go()">
-      <div class="vbadge" id="gvv">—</div>
-    </div>
-    <div class="density-info" id="di"></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="connMode">Connectors</span><span class="info" data-tip="connHint">i</span></div>
-    <div class="var-seg">
-      <button class="var-btn on" id="cm-corner" onclick="setConnMode('corner')" data-i18n="cmCorner" data-tip="tipCmCorner">Corners only</button>
-      <button class="var-btn"    id="cm-all"    onclick="setConnMode('all')"    data-i18n="cmAll"    data-tip="tipCmAll">All points</button>
-    </div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" style="display:flex;align-items:center;gap:6px">
-      <span data-i18n="excl">Mount points</span><span class="info" data-tip="exclHint">i</span>
-      <button id="exclClear" onclick="clearExclusions()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="exclClear">clear</button>
-    </div>
-    <div class="var-seg" style="margin-bottom:8px">
-      <button class="var-btn"    id="em-off"  onclick="setExclMode('off')" data-i18n="emOff" data-tip="tipEmOff">Off</button>
-      <button class="var-btn"    id="em-man"  onclick="setExclMode('man')" data-i18n="emMan" data-tip="tipEmMan">Manual</button>
-      <button class="var-btn"    id="em-col"  onclick="setExclMode('col')" data-i18n="emCol" data-tip="tipEmCol">Column</button>
-      <button class="var-btn"    id="em-row"  onclick="setExclMode('row')" data-i18n="emRow" data-tip="tipEmRow">Row</button>
-      <button class="var-btn"    id="em-pt"   onclick="setExclMode('pt')"  data-i18n="emPt"  data-tip="tipEmPt">Point</button>
-    </div>
-    <div id="exclList" style="font-size:11px;color:var(--t3);font-family:var(--mono);margin-top:8px"></div>
-    <div id="exclWarn" style="font-size:11px;color:var(--acc2);line-height:1.5;margin-top:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--acc2);border-radius:4px;display:none"></div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" id="totalTitle" data-i18n="total">Total</div>
-    <div class="sgrid">
-      <div class="sc"><div class="sv" id="st1">—</div><div class="sl" data-i18n="allParts">All parts</div></div>
-      <div class="sc"><div class="sv" id="st2">—</div><div class="sl" data-i18n="modules">Modules</div></div>
-      <div class="sc"><div class="sv" id="st3">—</div><div class="sl" data-i18n="connectors">Connectors</div></div>
-      <div class="sc"><div class="sv" id="st4">—</div><div class="sl" data-i18n="brackets">Brackets</div></div>
-      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st7">—</div><div class="sl" data-i18n="filament">Filament</div></div>
-      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st8">—</div><div class="sl" data-i18n="spools">Spools</div></div>
-    </div>
-    <div style="font-size:11px;color:var(--t3);margin-top:7px;padding:5px 8px;background:var(--bg);border:1px solid var(--b1);border-radius:4px">
-      ⚑ <span id="st5">—</span> <span id="mountPtsLabel">mount points</span> · <span id="st6">—</span>
-    </div>
-  </div>
-  <div class="panel">
-    <div class="ptitle" data-i18n="config">Configuration</div>
-    <div style="display:flex;gap:6px">
-      <button class="cfgbtn" onclick="exportConfig()" data-i18n="cfgExport">Export</button>
-      <button class="cfgbtn" onclick="document.getElementById('cfgFile').click()" data-i18n="cfgImport">Import</button>
-    </div>
-    <div id="cfgMsg" style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:7px"></div>
-    <input type="file" id="cfgFile" accept="application/json,.json" style="display:none" onchange="importConfig(event)">
-  </div>
-  </div>
-  <div class="sc-scroll">
+  </details>
+  <details class="grp" id="g-board" open>
+    <summary><span class="grp-t" data-i18n="grpBoard">Board</span><span class="grp-s" id="gs-board"></span></summary>
     <div class="panel">
       <div class="ptitle" style="display:flex;align-items:center;gap:6px">
-        <span data-i18n="printList">Print list</span><span class="info" data-tip="printHint">i</span>
-        <button id="progressClear" onclick="clearPrintProgress()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="progressClear">reset</button>
+        <span data-i18n="boardSize">Board size</span><span class="info" data-tip="sizeHint">i</span>
+        <div class="unit-seg"><button type="button" id="ub-metric" onclick="setUnit('metric')">mm</button><button type="button" id="ub-imperial" onclick="setUnit('imperial')">in</button></div>
       </div>
-      <div class="overall-progress" id="overallPrintProgress"></div>
-      <div id="bom"></div>
+      <div class="srow"><label for="wi" data-i18n="width">Width</label><input type="range" id="ws" min="3" max="150" value="20" oninput="sizeFromSlider('w')"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="wi" onfocus="this.select()" onchange="sizeFromInput('w')" onkeydown="sizeInputKey(event,'w')"><span class="fu" id="wu"></span></span></div>
+      <div class="shint" id="wh"></div>
+      <div class="srow"><label for="hi" data-i18n="height">Height</label><input type="range" id="hs" min="3" max="150" value="15" oninput="sizeFromSlider('h')"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="hi" onfocus="this.select()" onchange="sizeFromInput('h')" onkeydown="sizeInputKey(event,'h')"><span class="fu" id="hu"></span></span></div>
+      <div class="shint" id="hh"></div>
     </div>
-  </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="wallSections">Wall sections</span><span class="info" data-tip="wallHint">i</span></div>
+      <div class="wall-list" id="wallList"></div>
+      <button class="add-wall" type="button" onclick="addWall()" data-i18n="addWall">+ Add wall</button>
+    </div>
+  </details>
+  <details class="grp" id="g-mount" open>
+    <summary><span class="grp-t" data-i18n="grpMount">Mounting</span><span class="grp-s" id="gs-mount"></span></summary>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="mountDensity">Mount density</span><span class="info" data-tip="vertHint">i</span></div>
+      <div class="srow"><label for="ghi" data-i18n="densH">Horiz.</label><input type="range" id="gaph" min="4" max="20" step="1" value="10" oninput="go()"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="ghi" onfocus="this.select()" onchange="numCommit('ghi')" onkeydown="numKey(event,'ghi')"><span class="fu" id="ghu"></span></span></div>
+      <div class="srow"><label for="rvi" data-i18n="densV">Rows</label><input type="range" id="rowsv" min="0" max="4" step="1" value="2" oninput="go()"><span class="field"><input type="text" inputmode="decimal" autocomplete="off" id="rvi" onfocus="this.select()" onchange="numCommit('rvi')" onkeydown="numKey(event,'rvi')"><span class="fu" id="rvu"></span></span></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px">
+        <span data-i18n="excl">Mount points</span><span class="info" data-tip="exclHint">i</span>
+        <button id="exclClear" onclick="clearExclusions()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="exclClear">clear</button>
+      </div>
+      <div class="var-seg" style="margin-bottom:8px">
+        <button class="var-btn"    id="em-off"  onclick="setExclMode('off')" data-i18n="emOff" data-tip="tipEmOff">Off</button>
+        <button class="var-btn"    id="em-man"  onclick="setExclMode('man')" data-i18n="emMan" data-tip="tipEmMan">Manual</button>
+        <button class="var-btn"    id="em-col"  onclick="setExclMode('col')" data-i18n="emCol" data-tip="tipEmCol">Column</button>
+        <button class="var-btn"    id="em-row"  onclick="setExclMode('row')" data-i18n="emRow" data-tip="tipEmRow">Row</button>
+        <button class="var-btn"    id="em-pt"   onclick="setExclMode('pt')"  data-i18n="emPt"  data-tip="tipEmPt">Point</button>
+      </div>
+      <div id="exclList" style="font-size:11px;color:var(--t3);font-family:var(--mono);margin-top:8px"></div>
+      <div id="exclWarn" style="font-size:11px;color:var(--acc2);line-height:1.5;margin-top:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--acc2);border-radius:4px;display:none"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="connMode">Connectors</span><span class="info" data-tip="connHint">i</span></div>
+      <div class="var-seg">
+        <button class="var-btn on" id="cm-corner" onclick="setConnMode('corner')" data-i18n="cmCorner" data-tip="tipCmCorner">Corners only</button>
+        <button class="var-btn"    id="cm-all"    onclick="setConnMode('all')"    data-i18n="cmAll"    data-tip="tipCmAll">All points</button>
+      </div>
+    </div>
+  </details>
+  <details class="grp" id="g-sizes">
+    <summary><span class="grp-t" data-i18n="sizes">Panel sizes</span><span class="grp-s" id="gs-sizes"></span></summary>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px">
+        <span data-i18n="sizesSub">Allowed and preferred sizes</span><span class="info" data-tip="sizesHint">i</span>
+        <button id="sizesClear" onclick="clearSizeExclusions()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="sizesClear">clear</button>
+      </div>
+      <div id="sizeList"></div>
+    </div>
+  </details>
 </aside>
 <main>
   <div class="tabs">
@@ -409,8 +406,33 @@ canvas{display:block}
     </div>
   </div>
 </main>
+<aside id="output">
+  <div class="panel">
+    <div class="ptitle" id="totalTitle" data-i18n="total">Total</div>
+    <div class="sgrid">
+      <div class="sc"><div class="sv" id="st1">—</div><div class="sl" data-i18n="allParts">All parts</div></div>
+      <div class="sc"><div class="sv" id="st2">—</div><div class="sl" data-i18n="modules">Modules</div></div>
+      <div class="sc"><div class="sv" id="st3">—</div><div class="sl" data-i18n="connectors">Connectors</div></div>
+      <div class="sc"><div class="sv" id="st4">—</div><div class="sl" data-i18n="brackets">Brackets</div></div>
+      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st7">—</div><div class="sl" data-i18n="filament">Filament</div></div>
+      <div class="sc" data-tip="filamentHint" style="cursor:help"><div class="sv" id="st8">—</div><div class="sl" data-i18n="spools">Spools</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--t3);margin-top:7px;padding:5px 8px;background:var(--bg);border:1px solid var(--b1);border-radius:4px">
+      ⚑ <span id="st5">—</span> <span id="mountPtsLabel">mount points</span> · <span id="st6">—</span>
+    </div>
+  </div>
+  <div class="panel" style="border-bottom:none">
+    <div class="ptitle" style="display:flex;align-items:center;gap:6px">
+      <span data-i18n="printList">Print list</span><span class="info" data-tip="printHint">i</span>
+      <button id="progressClear" onclick="clearPrintProgress()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="progressClear">reset</button>
+    </div>
+    <div class="overall-progress" id="overallPrintProgress"></div>
+    <div id="bom"></div>
+  </div>
+</aside>
 </div>
 <div class="tip" id="tip"></div>
+<div class="toast" id="cfgMsg" role="status" aria-live="polite"></div>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // i18n
@@ -426,7 +448,14 @@ const I18N = {
     partSize:'Max part size',
     partSizeHint:'Largest module the layout may use, per axis. Lower it if your bed is smaller than the set is made for (e.g. a shallow bed) or if you prefer more, smaller parts. Width also limits top/bottom modules, height limits side modules.',
     width:'Width', height:'Height', mountDensity:'Mount density',
-    kbdTitle:'Resize the board',
+    kbdTitle:'Resize the board', kbdDrag:'…or drag the board edges',
+    tipResize:'Drag to resize the board (snaps to 40 mm cells). Mount point changes are kept where they still fit.',
+    editsDropped:n=>`${n} mount point change${n===1?'':'s'} no longer fit${n===1?'s':''} the new size and ${n===1?'was':'were'} removed.`,
+    undo:'Undo',
+    grpPrinter:'Printer', grpBoard:'Board', grpMount:'Mounting', sizesSub:'Allowed and preferred sizes',
+    sumSizesAll:'all allowed', sumSizes:(x,p)=>[x?`${x} excluded`:'',p?`${p} preferred`:''].filter(Boolean).join(' · '),
+    sumWalls:n=>`${n} walls`, rowsLbl:'rows',
+    cfgHint:'Save the whole plan (all walls, settings, colours and print progress) to a JSON file, or load one.',
     sizeHint:'Drag the sliders or type a size in millimetres or inches (mm / in toggle). Typed sizes are rounded to the nearest 40mm SKADIS cell; the difference is shown below.',
     requested:'requested', unitIn:'in', unitFt:'ft', unitIn2:'in²', unitFt2:'ft²',
     wallSections:'Wall sections', addWall:'+ Add wall', wallName:n=>`Wall ${n}`, removeWall:'Remove this wall',
@@ -533,7 +562,14 @@ const I18N = {
     partSize:'Макс. размер детали',
     partSizeHint:'Самый большой модуль, который может использовать раскладка, по каждой оси. Уменьшите, если ваш стол меньше, чем рассчитан набор (например, неглубокий стол), или если хотите больше деталей поменьше. Ширина ограничивает и модули верх/низ, высота — боковые модули.',
     width:'Ширина', height:'Высота', mountDensity:'Плотность крепления',
-    kbdTitle:'Изменить размер доски',
+    kbdTitle:'Изменить размер доски', kbdDrag:'…или перетащите края доски',
+    tipResize:'Перетащите, чтобы изменить размер доски (шаг 40 мм). Изменения точек крепления сохраняются, если они помещаются.',
+    editsDropped:n=>`Изменения точек крепления, не помещающиеся в новый размер, удалены: ${n}.`,
+    undo:'Отменить',
+    grpPrinter:'Принтер', grpBoard:'Доска', grpMount:'Крепление', sizesSub:'Разрешённые и предпочтительные размеры',
+    sumSizesAll:'все разрешены', sumSizes:(x,p)=>[x?`исключено: ${x}`:'',p?`предпочт.: ${p}`:''].filter(Boolean).join(' · '),
+    sumWalls:n=>`стен: ${n}`, rowsLbl:'ряд.',
+    cfgHint:'Сохранить весь план (все стены, настройки, цвета и прогресс печати) в JSON-файл или загрузить его.',
     sizeHint:'Двигайте ползунки или введите размер в миллиметрах или дюймах (переключатель mm / in). Введённый размер округляется до ближайшей ячейки SKADIS 40 мм; разница показана ниже.',
     requested:'запрошено', unitIn:'дюйм.', unitFt:'фут.', unitIn2:'кв. дюйм.', unitFt2:'кв. фут.',
     wallSections:'Секции стены', addWall:'+ Добавить стену', wallName:n=>`Стена ${n}`, removeWall:'Удалить эту стену',
@@ -683,6 +719,7 @@ let DARK = true;
 const THEME_COLORS = {
   dark: {
     boardBg:'#08080a', boardFill:'#0c0c0a', gridDot:'#1a1a16', axisText:'#303028',
+    resizeHandle:'#4a4a44', resizeActive:'#e55c25',
     seamLine:'#12182a', boardStroke:'#24241e',
     mountFill:'#261500', mountStroke:'#c8900a', mountHatch:'rgba(200,140,15,.28)',
     slotCorner:'#0c0800', slotMount:'#120a00', slotStd:'#06101a', slotRing:'#706010',
@@ -708,6 +745,7 @@ const THEME_COLORS = {
   },
   light: {
     boardBg:'#e8e6e0', boardFill:'#f8f7f4', gridDot:'#c8c6c0', axisText:'#908880',
+    resizeHandle:'#a8a69e', resizeActive:'#d04e18',
     seamLine:'#c0beb8', boardStroke:'#b0aaa0',
     mountFill:'#f8e0b8', mountStroke:'#b08030', mountHatch:'rgba(160,100,10,.18)',
     slotCorner:'#e8d8b0', slotMount:'#e8d0a0', slotStd:'#c8d8e8', slotRing:'#a09030',
@@ -785,6 +823,79 @@ function onMaxPartChange() {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// TYPED SLIDER VALUES
+// ═══════════════════════════════════════════════════════════════
+// Every slider has a text field next to it. Typed values snap to the
+// slider's step (40 mm cells for lengths) and are clamped to its range.
+// ↑/↓ step by one, Enter commits, Esc reverts.
+const NUM_FIELDS = {
+  mwi: {slider:'mws', unit:()=>t('mm'), show:c=>String(c*S), cells:v=>Math.round(v/S), apply:()=>onMaxPartChange()},
+  mhi: {slider:'mhs', unit:()=>t('mm'), show:c=>String(c*S), cells:v=>Math.round(v/S), apply:()=>onMaxPartChange()},
+  ghi: {slider:'gaph', unit:()=>UNIT_CFG[UNIT].label,
+        show:c=>trimNum(UNIT_CFG[UNIT].fromMm(c*S), UNIT_CFG[UNIT].places),
+        cells:v=>Math.round(UNIT_CFG[UNIT].toMm(v)/S), apply:()=>go()},
+  rvi: {slider:'rowsv', unit:()=>t('rowsLbl'), show:c=>String(c), cells:v=>Math.round(v), apply:()=>go()},
+};
+
+function numCommit(id) {
+  const f = NUM_FIELDS[id], inp = document.getElementById(id), sl = document.getElementById(f.slider);
+  const n = Number(String(inp.value).replace(',', '.').trim());
+  if (Number.isFinite(n)) {
+    sl.value = Math.max(+sl.min, Math.min(+sl.max, f.cells(n)));
+    f.apply();
+  }
+  syncNumFields(true);
+}
+
+function numKey(e, id) {
+  const f = NUM_FIELDS[id], sl = document.getElementById(f.slider);
+  if (e.key === 'Enter') { e.preventDefault(); numCommit(id); e.target.select(); return; }
+  if (e.key === 'Escape') { syncNumFields(true); e.target.blur(); return; }
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const next = Math.max(+sl.min, Math.min(+sl.max, +sl.value + (e.key === 'ArrowUp' ? 1 : -1)));
+  if (next === +sl.value) return;
+  sl.value = next;
+  f.apply();
+  syncNumFields(true);
+  e.target.select();
+}
+
+function syncNumFields(force = false) {
+  for (const [id, f] of Object.entries(NUM_FIELDS)) {
+    const inp = document.getElementById(id);
+    if (!inp) continue;
+    if (force || document.activeElement !== inp) inp.value = f.show(+document.getElementById(f.slider).value);
+    const u = document.getElementById(id.slice(0, 2) + 'u');
+    if (u) u.textContent = f.unit();
+  }
+}
+
+// Collapsible setup groups: remember which are open.
+function initGroups() {
+  let open = null;
+  try { open = JSON.parse(localStorage.getItem('skadis-ui-open') || 'null'); } catch(e) {}
+  document.querySelectorAll('details.grp').forEach(d => {
+    if (open && typeof open[d.id] === 'boolean') d.open = open[d.id];
+    d.addEventListener('toggle', () => {
+      const state = {};
+      document.querySelectorAll('details.grp').forEach(g => state[g.id] = g.open);
+      localStorage.setItem('skadis-ui-open', JSON.stringify(state));
+    });
+  });
+}
+
+function renderGroupSummaries(gapH, pts) {
+  const bed = {mini:'bedMini', standard:'bedStd', xl:'bedXl'}[VARK];
+  document.getElementById('gs-printer').textContent = `${t(bed)} · ≤${MAX_W*S}×${MAX_H*S} ${t('mm')}`;
+  const w = +document.getElementById('ws').value, h = +document.getElementById('hs').value;
+  document.getElementById('gs-board').textContent = `${fmt(w*S)} × ${fmt(h*S)}` + (WALLS.length > 1 ? ` · ${t('sumWalls', WALLS.length)}` : '');
+  document.getElementById('gs-mount').textContent = `⚑ ${pts.length} · ↔ ${fmt(gapH*S)}`;
+  const x = EXCL_SIZES.size, p = PREF_SIZES.size;
+  document.getElementById('gs-sizes').textContent = (x || p) ? t('sumSizes', x, p) : t('sumSizesAll');
+}
+
+// ═══════════════════════════════════════════════════════════════
 // UNITS & TYPED BOARD SIZE
 // ═══════════════════════════════════════════════════════════════
 // The layout always works in 40 mm cells; units only affect display and the
@@ -814,7 +925,7 @@ function sizeSlider(axis) { return document.getElementById(axis === 'w' ? 'ws' :
 
 function sizeFromSlider(axis) {
   REQ[axis] = null;
-  resetExclAndGo();
+  sizeChanged();
 }
 
 function sizeFromInput(axis) {
@@ -827,7 +938,7 @@ function sizeFromInput(axis) {
   REQ[axis] = Math.abs(mm - cells * S) < 0.5 ? null : mm;
   if (cells === +slider.value) { go(); return; }
   slider.value = cells;
-  resetExclAndGo();
+  sizeChanged();
 }
 
 // ↑/↓ in a size input step one whole cell, Enter commits.
@@ -840,7 +951,7 @@ function sizeInputKey(e, axis) {
   if (next === +slider.value) return;
   slider.value = next;
   REQ[axis] = null;
-  resetExclAndGo();
+  sizeChanged();
 }
 
 function renderSizeControls(wC, hC) {
@@ -1011,11 +1122,55 @@ function computeWallData(w, gapH) {
   }
 }
 
-function resetExclAndGo() {
-  EXCL.x.clear(); EXCL.y.clear(); EXCL.p.clear(); ADD.clear();
-  saveExclusions();
-  go();
+// ── Resizing keeps mount point edits ──
+// A size change (slider, arrow keys, typed size, dragging the board edge)
+// keeps the active wall's mount exclusions and manual points; computeMountPts
+// drops only those that no longer fit. Every step of one gesture starts again
+// from the edits as they were when the gesture began, so shrinking and
+// growing back in one drag loses nothing. When the gesture ends and edits
+// were dropped, a toast offers Undo (previous size + edits).
+let RESIZE_SESSION = null; // {before: wall snapshot, timer}
+
+function editCount(excl, add) {
+  return excl.x.length + excl.y.length + excl.p.length + add.length;
 }
+
+function sizeChanged() {
+  if (!RESIZE_SESSION) {
+    // WALLS[ACTIVE_WALL] still holds the state of the last go(), i.e. from
+    // before this change (the sliders have already moved).
+    RESIZE_SESSION = {before: JSON.parse(JSON.stringify(WALLS[ACTIVE_WALL] || wallFromGlobals())), timer: null};
+  }
+  const b = RESIZE_SESSION.before;
+  EXCL = {x:new Set(b.excl.x), y:new Set(b.excl.y), p:new Set(b.excl.p)};
+  ADD = new Set(b.add);
+  if (+document.getElementById('rowsv').value < b.rowsV) document.getElementById('rowsv').value = b.rowsV;
+  go();
+  clearTimeout(RESIZE_SESSION.timer);
+  // Sliders, keys and typed sizes have no "end" event: close after a pause.
+  // A mouse drag on the board closes the session itself on release.
+  if (!BOARD_DRAG) RESIZE_SESSION.timer = setTimeout(endResizeSession, 900);
+}
+
+function endResizeSession() {
+  const sess = RESIZE_SESSION;
+  if (!sess) return;
+  clearTimeout(sess.timer);
+  RESIZE_SESSION = null;
+  saveExclusions();
+  const before = sess.before;
+  const lost = editCount(before.excl, before.add) - editCount({x:[...EXCL.x], y:[...EXCL.y], p:[...EXCL.p]}, [...ADD]);
+  if (lost > 0) showToast(t('editsDropped', lost), {label: t('undo'), fn: () => undoResize(before)});
+}
+
+function undoResize(before) {
+  applyWallToGlobals(before);
+  saveExclusions();
+  saveColors();
+  go();
+  showToast('');
+}
+
 
 // ═══════════════════════════════════════════════════════════════
 // CONFIG
@@ -1151,6 +1306,9 @@ let EXCL = {x:new Set(), y:new Set(), p:new Set()}; // excluded mount columns / 
 let ADD = new Set(); // user-placed mount points "x,y" — always active, override exclusions
 let EXCL_MODE = 'off'; // 'off' | 'man' | 'col' | 'row' | 'pt'
 let HOVER_PT = null; // snapped grid position under cursor in 'man' mode
+let BOARD_DRAG = null; // {axis:'w'|'h'|'wh', C, startX, startY, w0, h0, moved} while resizing by mouse
+let RESIZE_HOVER = null; // resize handle under the pointer
+let SUPPRESS_BOARD_CLICK = false; // swallow the click that ends a resize drag
 let CONN_MODE = 'corner'; // 'corner' = module corners only | 'all' = every 40mm socket on shared edges
 
 // Explicitly excluded panel sizes, keyed "role|wCxhC" (dimensions in cells)
@@ -2004,7 +2162,11 @@ function highlightBOMRow(hk) {
     const active = hk && el.dataset.hk === hk;
     el.style.background = active ? 'var(--hl-bg)' : '';
     el.style.outline = active ? '1px solid var(--hl-bd)' : '';
-    if (active) el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    // Only when the print list has its own scroll area; in the stacked
+    // layouts this would scroll the whole page away from the board.
+    if (active && getComputedStyle(document.getElementById('output')).overflowY === 'auto') {
+      el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    }
   });
 }
 
@@ -2209,7 +2371,6 @@ function renderSizeExclusions(lay) {
   const list = document.getElementById('sizeList');
   const clr  = document.getElementById('sizesClear');
   if (!list) return;
-  const scrollTop = (list.querySelector('.szscroll') || {}).scrollTop || 0;
   clr.style.display = (EXCL_SIZES.size || PREF_SIZES.size) ? 'inline-block' : 'none';
 
   // Every size available for the current module set, so a size can be starred
@@ -2256,9 +2417,7 @@ function renderSizeExclusions(lay) {
     ? `<div class="szwarn">${t('szPrefWarn', missing.join(', '))}</div>`
     : '';
 
-  list.innerHTML = `<div class="szscroll">${h}</div>${warn}`;
-  const sc = list.querySelector('.szscroll');
-  if (sc) sc.scrollTop = scrollTop;
+  list.innerHTML = `${h}${warn}`;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2510,8 +2669,7 @@ function drawColorView(){
   if (!cvs) return;
   const {wC, hC, lay} = G;
   const P = TC();
-  const maxW = canvasMaxW();
-  const maxH = Math.min(window.innerWidth <= 768 ? window.innerHeight - 80 : window.innerHeight - 200, 900);
+  const {maxW, maxH} = canvasBox('cvcolor', 170);
   const MX = 34, MY = 24, C = csz(wC, hC, maxW, maxH);
   const CR = Math.min(C * .6, 11);
   const tiny = C < 7, small = C < 11;
@@ -2623,12 +2781,26 @@ function drawColorView(){
 // ═══════════════════════════════════════════════════════════════
 // CONFIG EXPORT / IMPORT
 // ═══════════════════════════════════════════════════════════════
-function cfgMsg(msg, isErr = false) {
+let _toastTimer = null;
+// Short status message at the top right; optional action button (e.g. Undo).
+function showToast(msg, action = null, isErr = false) {
   const el = document.getElementById('cfgMsg');
   if (!el) return;
   el.textContent = msg;
-  el.style.color = isErr ? 'var(--acc)' : 'var(--t3)';
+  if (msg && action) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-act';
+    btn.textContent = action.label;
+    btn.onclick = () => action.fn();
+    el.appendChild(btn);
+  }
+  el.classList.toggle('err', isErr);
+  el.classList.toggle('show', !!msg);
+  clearTimeout(_toastTimer);
+  if (msg) _toastTimer = setTimeout(() => el.classList.remove('show'), action ? 9000 : isErr ? 7000 : 3500);
 }
+function cfgMsg(msg, isErr = false) { showToast(msg, null, isErr); }
 
 function exportConfig() {
   const wsEl = document.getElementById('ws');
@@ -3093,8 +3265,29 @@ function rr(ctx,x,y,w,h,r){
   ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
 }
 function diam(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();}
-function csz(wC,hC,maxW,maxH){return Math.max(5,Math.min(34,Math.floor(Math.min((maxW-80)/wC,(maxH-60)/hC))));}
-function canvasMaxW(){return Math.min(window.innerWidth<=768?window.innerWidth-36:window.innerWidth-340,1500);}
+function csz(wC,hC,maxW,maxH){return Math.max(5,Math.min(60,Math.floor(Math.min((maxW-80)/wC,(maxH-60)/hC))));}
+// Space available to a view's canvas: the canvas column minus paddings and
+// whatever else sits in the same card (title, legend, controls). The colour
+// breakdown under the colour canvas may scroll, so it is not reserved.
+function canvasBox(cvsId, fallbackReserve){
+  const cvs = document.getElementById(cvsId);
+  if (window.innerWidth <= 768) return {maxW: window.innerWidth - 36, maxH: window.innerHeight - 80};
+  const main = document.querySelector('main'), tabs = document.querySelector('.tabs');
+  const cw = cvs.closest('.cw');
+  let reserve = fallbackReserve;
+  if (cw && cw.offsetParent !== null) {
+    reserve = 0;
+    for (const ch of cw.children) {
+      if (ch === cvs || ch.id === 'filamentBreakdown') continue;
+      const cs = getComputedStyle(ch);
+      reserve += ch.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+    }
+  }
+  return {
+    maxW: Math.max(240, main.clientWidth - 36 - 38),
+    maxH: Math.max(240, main.clientHeight - tabs.offsetHeight - 36 - 38 - reserve),
+  };
+}
 function trimNum(v, places){const s=v.toFixed(places);return s.includes('.')?s.replace(/\.?0+$/,''):s;}
 function fmtMetric(mm){if(mm>=1000)return trimNum(mm/1000,2)+' '+t('unitM');if(mm>=100)return Math.round(mm/10)+' '+t('unitCm');return Math.round(mm)+' '+t('mm');}
 function fmtImperial(mm){const i=mm/25.4;if(i>=120)return trimNum(i/12,i>=240?1:2)+' '+t('unitFt');return trimNum(i,i>=10?1:2)+' '+t('unitIn');}
@@ -3111,8 +3304,10 @@ function drawBoard(wC,hC,lay,pts){
   const P=TC();
   const cvs=document.getElementById('cvs');
   const {mods,conns,mountConns}=lay;
-  const maxW=canvasMaxW(),maxH=Math.min(window.innerWidth<=768?window.innerHeight-80:window.innerHeight-200,900);
-  const MX=34,MY=24,C=csz(wC,hC,maxW,maxH);
+  const {maxW,maxH}=canvasBox('cvs', 70);
+  // While the board is being resized by mouse, the cell size stays frozen so
+  // the edge follows the pointer instead of the whole drawing rescaling.
+  const MX=34,MY=24,C=BOARD_DRAG?BOARD_DRAG.C:csz(wC,hC,maxW,maxH);
   const tiny=C<7,small=C<11,CR=Math.min(C*.6,11);
 
   const W=wC*C+MX*2,H=hC*C+MY*2;
@@ -3302,16 +3497,87 @@ function drawBoard(wC,hC,lay,pts){
     ctx.restore();
   }
 
+  // Resize handles just outside the right edge, bottom edge and corner.
+  const bx=MX+wC*C, by=MY+hC*C, HO=8;
+  const activeHandle = BOARD_DRAG ? BOARD_DRAG.axis : RESIZE_HOVER;
+  const hcol = a => activeHandle && activeHandle.includes(a) && (activeHandle === a || activeHandle === 'wh') ? P.resizeActive : P.resizeHandle;
+  ctx.save(); ctx.lineCap='round'; ctx.lineWidth=4;
+  const lenV=Math.min(48,hC*C*.3), lenH=Math.min(48,wC*C*.3);
+  ctx.strokeStyle=hcol('w'); ctx.beginPath(); ctx.moveTo(bx+HO,MY+hC*C/2-lenV/2); ctx.lineTo(bx+HO,MY+hC*C/2+lenV/2); ctx.stroke();
+  ctx.strokeStyle=hcol('h'); ctx.beginPath(); ctx.moveTo(MX+wC*C/2-lenH/2,by+HO); ctx.lineTo(MX+wC*C/2+lenH/2,by+HO); ctx.stroke();
+  ctx.strokeStyle=activeHandle==='wh'?P.resizeActive:P.resizeHandle; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(bx+HO,by-6); ctx.lineTo(bx+HO,by+HO); ctx.lineTo(bx-6,by+HO); ctx.stroke();
+  ctx.restore();
+
   document.getElementById('bsz').textContent=`${fmt(wC*S)} × ${fmt(hC*S)}`;
   document.getElementById('hbadge').textContent=`${fmt(wC*S)} × ${fmt(hC*S)}`;
 
+  const toCanvas = (e) => {
+    const rect = cvs.getBoundingClientRect();
+    return {mx:(e.clientX-rect.left)*(cvs.width/dpr/rect.width), my:(e.clientY-rect.top)*(cvs.height/dpr/rect.height)};
+  };
+  // Which resize handle (if any) is under the pointer: 'w', 'h' or 'wh'.
+  const handleAt = (mx, my) => {
+    const nearR = mx >= bx+2 && mx <= bx+20 && my >= MY && my <= by+20;
+    const nearB = my >= by+2 && my <= by+20 && mx >= MX && mx <= bx+20;
+    if (nearR && nearB) return 'wh';
+    if (nearR) return 'w';
+    if (nearB) return 'h';
+    return null;
+  };
+  const CURSOR = {w:'ew-resize', h:'ns-resize', wh:'nwse-resize'};
+  const resizeTip = () => `<div class="tt">${fmt(G.wC*S)} × ${fmt(G.hC*S)}</div><div class="tm">${G.wC} × ${G.hC} ${t('cells')}</div><div>${t('tipResize')}</div>`;
+
+  cvs.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    const {mx, my} = toCanvas(e);
+    const axis = handleAt(mx, my);
+    if (!axis) return;
+    e.preventDefault();
+    BOARD_DRAG = {axis, C, startX:e.clientX, startY:e.clientY, w0:wC, h0:hC, moved:false};
+    try { cvs.setPointerCapture(e.pointerId); } catch(_) {}
+    redrawBoard();
+  };
+  cvs.onpointermove = (e) => {
+    if (!BOARD_DRAG) return;
+    const d = BOARD_DRAG;
+    const ws = document.getElementById('ws'), hs = document.getElementById('hs');
+    const clamp = (v, el) => Math.max(+el.min, Math.min(+el.max, v));
+    const nw = d.axis.includes('w') ? clamp(d.w0 + Math.round((e.clientX - d.startX) / d.C), ws) : +ws.value;
+    const nh = d.axis.includes('h') ? clamp(d.h0 + Math.round((e.clientY - d.startY) / d.C), hs) : +hs.value;
+    if (nw !== +ws.value || nh !== +hs.value) {
+      d.moved = true;
+      if (nw !== +ws.value) { ws.value = nw; REQ.w = null; }
+      if (nh !== +hs.value) { hs.value = nh; REQ.h = null; }
+      sizeChanged();
+    }
+    showTip(resizeTip(), e);
+  };
+  const endDrag = (e) => {
+    if (!BOARD_DRAG) return;
+    const moved = BOARD_DRAG.moved;
+    BOARD_DRAG = null;
+    try { cvs.releasePointerCapture(e.pointerId); } catch(_) {}
+    if (moved) SUPPRESS_BOARD_CLICK = true;
+    hideTip();
+    go(); // refit the drawing to the new size
+    endResizeSession();
+  };
+  cvs.onpointerup = endDrag;
+  cvs.onpointercancel = endDrag;
+
   // Canvas hit detection
   cvs.onmousemove = (e) => {
-    const rect = cvs.getBoundingClientRect();
-    const scaleX = cvs.width / dpr / rect.width;
-    const scaleY = cvs.height / dpr / rect.height;
-    const mx = (e.clientX - rect.left) * scaleX;
-    const my = (e.clientY - rect.top) * scaleY;
+    if (BOARD_DRAG) return;
+    const {mx, my} = toCanvas(e);
+    const handle = handleAt(mx, my);
+    if (handle !== RESIZE_HOVER) { RESIZE_HOVER = handle; redrawBoard(); }
+    cvs.style.cursor = handle ? CURSOR[handle] : '';
+    if (handle) {
+      if (HOVER_PT) { HOVER_PT = null; redrawBoard(); }
+      showTip(resizeTip(), e);
+      return;
+    }
     if (EXCL_MODE === 'man') {
       hideTip();
       const s = snapGrid(mx, my);
@@ -3346,7 +3612,9 @@ function drawBoard(wC,hC,lay,pts){
     }
   };
   cvs.onmouseleave = () => {
+    if (BOARD_DRAG) return;
     hideTip();
+    if (RESIZE_HOVER) { RESIZE_HOVER = null; cvs.style.cursor = ''; redrawBoard(); }
     if (HOVER_PT) { HOVER_PT=null; redrawBoard(); }
     if (HK) { HK=null; redrawBoard(); highlightBOMRow(null); }
   };
@@ -3361,6 +3629,7 @@ function drawBoard(wC,hC,lay,pts){
 
   // Click → toggle exclusion based on EXCL_MODE
   cvs.onclick = (e) => {
+    if (SUPPRESS_BOARD_CLICK) { SUPPRESS_BOARD_CLICK = false; return; }
     if (EXCL_MODE === 'off') return;
     if (!G) return;
     const rect = cvs.getBoundingClientRect();
@@ -3428,7 +3697,7 @@ function drawBoard(wC,hC,lay,pts){
 function drawMount(wC,hC,lay,pts){
   const P=TC();
   const cvs=document.getElementById('cvsm');
-  const maxW=canvasMaxW(),maxH=Math.min(window.innerWidth<=768?window.innerHeight-80:window.innerHeight-320,780);
+  const {maxW,maxH}=canvasBox('cvsm', 110);
   const MX=34,MY=24,C=csz(wC,hC,maxW,maxH),CR=Math.min(C*.6,11);
   const W=wC*C+MX*2,H=hC*C+MY*2;
   const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -3628,6 +3897,7 @@ function mountCard(name,size,n,plate,col,bdr){
 function showTab(name){
   ['board','mount','cat','color'].forEach((t,i)=>{document.querySelectorAll('.tab')[i].classList.toggle('on',t===name);document.getElementById('v'+t).classList.toggle('on',t===name);});
   if(!G)return;
+  if(name==='board') drawBoard(G.wC,G.hC,G.lay,G.pts);
   if(name==='mount') drawMount(G.wC,G.hC,G.lay,G.pts);
   if(name==='cat')   renderCatalog(G.bom, G.allPts, G.allLay);
   if(name==='color') { renderPalette(); drawColorView(); }
@@ -3649,15 +3919,11 @@ function go(){
   persistActiveWall();
   renderSizeControls(wC, hC);
   renderWalls();
-  document.getElementById('ghv').textContent=fmt(gapH*S);
   // Module sizes are defined in mm by the model, so max part size stays in mm.
-  document.getElementById('mwv').textContent=`${MAX_W*S} ${t('mm')}`;
-  document.getElementById('mhv').textContent=`${MAX_H*S} ${t('mm')}`;
-  document.getElementById('gvv').textContent=t('rowsVUnit', rowsV);
+  syncNumFields();
 
   const mp  = computeMountPts(wC,hC,gapH,rowsV);
   const D={h:gapH, v:largestGap(mp.yPts)};
-  document.getElementById('di').textContent=`↔ ${fmt(gapH*S)}  ↕ ${t('rowsVUnit', rowsV)}`;
   const pts = mp.pts;
   const lay = computeLayout(wC,hC,pts);
 
@@ -3695,6 +3961,7 @@ function go(){
   const area=WALLS.reduce((a,w)=>a+w.wC*S*w.hC*S,0);
   document.getElementById('st6').textContent=fmtArea(area);
   renderFilament();
+  renderGroupSummaries(gapH, pts);
 
   if(document.getElementById('vmount').classList.contains('on')) drawMount(wC,hC,lay,pts);
   if(document.getElementById('vcat').classList.contains('on'))   renderCatalog(b,allPts,allLay);
@@ -3748,6 +4015,7 @@ if (_savedRowsV != null) {
   document.getElementById('rowsv').value = Math.max(0, pickBounds(+document.getElementById('hs').value, gap, 'row').length - 2);
 }
 loadWalls();
+initGroups();
 applyI18n();
 setVariant(localStorage.getItem('skadis-variant') || 'mini');
 setExclMode('off');
@@ -3813,7 +4081,7 @@ window.addEventListener('keydown', e => {
 
   slider.value = next;
   REQ[id === 'ws' ? 'w' : 'h'] = null;
-  resetExclAndGo();
+  sizeChanged();
 });
 </script>
 </body>
