@@ -66,6 +66,25 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .srow input[type=range]{flex:1;accent-color:var(--acc);cursor:pointer}
 .vbadge{font-family:var(--mono);font-size:12px;font-weight:500;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--acc);min-width:60px;text-align:right}
 .shint{font-size:11px;color:var(--t3);padding-left:62px;margin-top:-4px;margin-bottom:7px}
+.shint b{color:var(--acc2);font-weight:500}
+.size-wrap{display:flex;align-items:center;background:var(--s3);border:1px solid var(--b1);border-radius:3px;min-width:84px}
+.size-wrap:focus-within{border-color:var(--acc)}
+.size-input{width:56px;background:transparent;border:none;padding:2px 2px 2px 7px;color:var(--acc);font-family:var(--mono);font-size:12px;font-weight:500;text-align:right}
+.size-input:focus{outline:none}
+.unit-label{font-family:var(--mono);font-size:11px;color:var(--t3);padding:0 6px 0 3px}
+.unit-seg{display:flex;gap:1px;background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:1px;margin-left:auto}
+.unit-seg button{font-family:var(--mono);font-size:10px;background:none;border:none;border-radius:3px;padding:2px 7px;color:var(--t3);cursor:pointer;letter-spacing:0;text-transform:none}
+.unit-seg button.on{background:var(--s3);color:var(--acc)}
+.wall-list{display:flex;flex-direction:column;gap:5px}
+.wall-card{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--b1);border-radius:5px;padding:6px 8px;color:var(--t2);cursor:pointer;font-family:var(--sans)}
+.wall-card:hover{border-color:var(--b2)}
+.wall-card.on{border-color:var(--acc);background:var(--s2)}
+.wall-name{font-family:var(--mono);font-size:12px;color:var(--t1)}
+.wall-meta{font-family:var(--mono);font-size:11px;color:var(--t3);flex:1;text-align:right}
+.wall-remove{font-size:13px;line-height:1;color:var(--t3);background:none;border:none;cursor:pointer;padding:0 2px}
+.wall-remove:hover{color:var(--acc)}
+.add-wall{width:100%;margin-top:6px;font-family:var(--mono);font-size:11px;background:var(--s3);border:1px solid var(--b1);border-radius:4px;padding:6px 8px;color:var(--acc);cursor:pointer}
+.add-wall:hover{border-color:var(--acc)}
 .var-seg{display:flex;gap:2px;background:var(--bg);border:1px solid var(--b1);border-radius:5px;padding:2px}
 .var-btn{flex:1;font-family:var(--mono);font-size:12px;background:none;border:none;border-radius:3px;padding:6px 8px;color:var(--t3);cursor:pointer;transition:all .12s}
 .var-btn:hover{color:var(--t2)}
@@ -200,11 +219,19 @@ canvas{display:block}
     <div class="srow"><label data-i18n="height">Height</label><input type="range" id="mhs" min="1" max="4" value="4" oninput="onMaxPartChange()"><div class="vbadge" id="mhv">—</div></div>
   </div>
   <div class="panel">
-    <div class="ptitle" data-i18n="boardSize">Board size</div>
-    <div class="srow"><label data-i18n="width">Width</label><input type="range" id="ws" min="3" max="150" value="20" oninput="resetExclAndGo()"><div class="vbadge" id="wv">—</div></div>
+    <div class="ptitle" style="display:flex;align-items:center;gap:6px">
+      <span data-i18n="boardSize">Board size</span><span class="info" data-tip="sizeHint">i</span>
+      <div class="unit-seg"><button type="button" id="ub-metric" onclick="setUnit('metric')">mm</button><button type="button" id="ub-imperial" onclick="setUnit('imperial')">in</button></div>
+    </div>
+    <div class="srow"><label data-i18n="width">Width</label><input type="range" id="ws" min="3" max="150" value="20" oninput="sizeFromSlider('w')"><span class="size-wrap"><input class="size-input" type="text" inputmode="decimal" id="wi" onchange="sizeFromInput('w')" onkeydown="sizeInputKey(event,'w')"><span class="unit-label" id="wu">mm</span></span></div>
     <div class="shint" id="wh"></div>
-    <div class="srow"><label data-i18n="height">Height</label><input type="range" id="hs" min="3" max="150" value="15" oninput="resetExclAndGo()"><div class="vbadge" id="hv">—</div></div>
+    <div class="srow"><label data-i18n="height">Height</label><input type="range" id="hs" min="3" max="150" value="15" oninput="sizeFromSlider('h')"><span class="size-wrap"><input class="size-input" type="text" inputmode="decimal" id="hi" onchange="sizeFromInput('h')" onkeydown="sizeInputKey(event,'h')"><span class="unit-label" id="hu">mm</span></span></div>
     <div class="shint" id="hh"></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle" style="display:flex;align-items:center;gap:6px"><span data-i18n="wallSections">Wall sections</span><span class="info" data-tip="wallHint">i</span></div>
+    <div class="wall-list" id="wallList"></div>
+    <button class="add-wall" type="button" onclick="addWall()" data-i18n="addWall">+ Add wall</button>
   </div>
   <div class="panel">
     <div class="ptitle" style="display:flex;align-items:center;gap:6px">
@@ -250,7 +277,7 @@ canvas{display:block}
     <div id="exclWarn" style="font-size:11px;color:var(--acc2);line-height:1.5;margin-top:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--acc2);border-radius:4px;display:none"></div>
   </div>
   <div class="panel">
-    <div class="ptitle" data-i18n="total">Total</div>
+    <div class="ptitle" id="totalTitle" data-i18n="total">Total</div>
     <div class="sgrid">
       <div class="sc"><div class="sv" id="st1">—</div><div class="sl" data-i18n="allParts">All parts</div></div>
       <div class="sc"><div class="sv" id="st2">—</div><div class="sl" data-i18n="modules">Modules</div></div>
@@ -368,6 +395,11 @@ const I18N = {
     partSizeHint:'Largest module the layout may use, per axis. Lower it if your bed is smaller than the set is made for (e.g. a shallow bed) or if you prefer more, smaller parts. Width also limits top/bottom modules, height limits side modules.',
     width:'Width', height:'Height', mountDensity:'Mount density',
     kbdTitle:'Resize the board',
+    sizeHint:'Drag the sliders or type a size in millimetres or inches (mm / in toggle). Typed sizes are rounded to the nearest 40mm SKADIS cell; the difference is shown below.',
+    requested:'requested', unitIn:'in', unitFt:'ft', unitIn2:'in²', unitFt2:'ft²',
+    wallSections:'Wall sections', addWall:'+ Add wall', wallName:n=>`Wall ${n}`, removeWall:'Remove this wall',
+    wallHint:'Plan several wall areas in one project. Each wall keeps its own size, mount rows, mount point changes and paint; printer, mount spacing, connectors and panel sizes are shared. Totals, print list and catalog combine all walls; the views show the selected wall.',
+    totalWalls:n=>`Total · ${n} walls`,
     densH:'Horiz.', densV:'Rows', rowsVUnit:n=>`${n} ${n===1?'row':'rows'}`,
     sizes:'Panel sizes', sizesClear:'clear',
     sizesHint:'Click a size to exclude it. Press ☆ to prioritise a size — the layout will try to use it. Click again to undo.',
@@ -453,6 +485,11 @@ const I18N = {
     partSizeHint:'Самый большой модуль, который может использовать раскладка, по каждой оси. Уменьшите, если ваш стол меньше, чем рассчитан набор (например, неглубокий стол), или если хотите больше деталей поменьше. Ширина ограничивает и модули верх/низ, высота — боковые модули.',
     width:'Ширина', height:'Высота', mountDensity:'Плотность крепления',
     kbdTitle:'Изменить размер доски',
+    sizeHint:'Двигайте ползунки или введите размер в миллиметрах или дюймах (переключатель mm / in). Введённый размер округляется до ближайшей ячейки SKADIS 40 мм; разница показана ниже.',
+    requested:'запрошено', unitIn:'дюйм.', unitFt:'фут.', unitIn2:'кв. дюйм.', unitFt2:'кв. фут.',
+    wallSections:'Секции стены', addWall:'+ Добавить стену', wallName:n=>`Стена ${n}`, removeWall:'Удалить эту стену',
+    wallHint:'Планируйте несколько участков стены в одном проекте. У каждой стены свой размер, ряды крепления, изменения точек крепления и покраска; принтер, шаг крепления, коннекторы и размеры панелей общие. Итоги, список печати и каталог объединяют все стены; виды показывают выбранную стену.',
+    totalWalls:n=>`Итого · стен: ${n}`,
     densH:'Гориз.', densV:'Ряды', rowsVUnit:n=>`${n} ${pluralRu(n,'ряд','ряда','рядов')}`,
     sizes:'Размеры панелей', sizesClear:'сброс',
     sizesHint:'Кликните по размеру, чтобы исключить его. Нажмите ☆, чтобы сделать размер приоритетным — раскладка постарается его использовать. Повторный клик отменяет.',
@@ -647,6 +684,7 @@ function setVariant(key) {
   document.getElementById('varHint').textContent = t('varHints')[{mini:0,standard:1,xl:2}[key]];
   if (_variantInitialized && prev !== key) {
     EXCL.x.clear(); EXCL.y.clear(); EXCL.p.clear();
+    for (const w of WALLS) w.excl = {x:[], y:[], p:[]};
     saveExclusions();
   }
   _variantInitialized = true;
@@ -673,6 +711,233 @@ function syncMaxPartSliders(prevMax) {
 function onMaxPartChange() {
   syncMaxPartSliders(null);
   go();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UNITS & TYPED BOARD SIZE
+// ═══════════════════════════════════════════════════════════════
+// The layout always works in 40 mm cells; units only affect display and the
+// typed size inputs. A typed size is rounded to the nearest cell and kept as
+// the "requested" size (REQ) so the difference can be shown.
+let UNIT = 'metric';
+let REQ = {w:null, h:null}; // requested size in mm for the active wall, or null
+const UNIT_CFG = {
+  metric:   {label:'mm', toMm:v=>v,      fromMm:mm=>mm,      places:0},
+  imperial: {label:'in', toMm:v=>v*25.4, fromMm:mm=>mm/25.4, places:2},
+};
+
+function detectUnit() {
+  const saved = localStorage.getItem('skadis-unit');
+  if (saved === 'metric' || saved === 'imperial') return saved;
+  const loc = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return /^en-(US|LR)\b|^my\b/i.test(loc) ? 'imperial' : 'metric';
+}
+
+function setUnit(u) {
+  UNIT = u === 'imperial' ? 'imperial' : 'metric';
+  localStorage.setItem('skadis-unit', UNIT);
+  go();
+}
+
+function sizeSlider(axis) { return document.getElementById(axis === 'w' ? 'ws' : 'hs'); }
+
+function sizeFromSlider(axis) {
+  REQ[axis] = null;
+  resetExclAndGo();
+}
+
+function sizeFromInput(axis) {
+  const input = document.getElementById(axis === 'w' ? 'wi' : 'hi');
+  const n = Number(String(input.value).replace(',', '.').trim());
+  if (!Number.isFinite(n) || n <= 0) { go(); return; }
+  const slider = sizeSlider(axis);
+  const mm = UNIT_CFG[UNIT].toMm(n);
+  const cells = Math.max(+slider.min, Math.min(+slider.max, Math.round(mm / S)));
+  REQ[axis] = Math.abs(mm - cells * S) < 0.5 ? null : mm;
+  if (cells === +slider.value) { go(); return; }
+  slider.value = cells;
+  resetExclAndGo();
+}
+
+// ↑/↓ in a size input step one whole cell, Enter commits.
+function sizeInputKey(e, axis) {
+  if (e.key === 'Enter') { e.preventDefault(); sizeFromInput(axis); return; }
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const slider = sizeSlider(axis);
+  const next = Math.max(+slider.min, Math.min(+slider.max, +slider.value + (e.key === 'ArrowUp' ? 1 : -1)));
+  if (next === +slider.value) return;
+  slider.value = next;
+  REQ[axis] = null;
+  resetExclAndGo();
+}
+
+function renderSizeControls(wC, hC) {
+  const cfg = UNIT_CFG[UNIT];
+  document.getElementById('ub-metric').classList.toggle('on', UNIT === 'metric');
+  document.getElementById('ub-imperial').classList.toggle('on', UNIT === 'imperial');
+  for (const [axis, cells] of [['w', wC], ['h', hC]]) {
+    const input = document.getElementById(axis === 'w' ? 'wi' : 'hi');
+    if (document.activeElement !== input) {
+      input.value = trimNum(cfg.fromMm(REQ[axis] ?? cells * S), cfg.places);
+    }
+    document.getElementById(axis === 'w' ? 'wu' : 'hu').textContent = cfg.label;
+    let hint = `${cells} ${t('cells')} · ${fmtMetric(cells*S)} · ${fmtImperial(cells*S)}`;
+    if (REQ[axis] != null) {
+      const d = cells * S - REQ[axis];
+      hint = `${cells} ${t('cells')} · ${fmt(cells*S)} · ${t('requested')} ${fmt(REQ[axis])} <b>(${d > 0 ? '+' : '−'}${fmt(Math.abs(d))})</b>`;
+    }
+    document.getElementById(axis === 'w' ? 'wh' : 'hh').innerHTML = hint;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WALL SECTIONS
+// ═══════════════════════════════════════════════════════════════
+// Each wall keeps its own size, requested size, interior mount rows, mount
+// exclusions, manual points and paint. Everything else (printer, spacing,
+// connector mode, panel sizes, palette) is shared. The active wall's state
+// lives in the usual globals (sliders, EXCL, ADD, PANEL_COLORS, REQ) and is
+// copied back into WALLS[ACTIVE_WALL] by persistActiveWall().
+let WALLS = [];
+let ACTIVE_WALL = 0;
+
+function wallFromGlobals() {
+  return {
+    wC: +document.getElementById('ws').value,
+    hC: +document.getElementById('hs').value,
+    rowsV: +document.getElementById('rowsv').value,
+    reqW: REQ.w, reqH: REQ.h,
+    excl: {x:[...EXCL.x], y:[...EXCL.y], p:[...EXCL.p]},
+    add: [...ADD],
+    paint: {...PANEL_COLORS},
+  };
+}
+
+function cleanWall(w) {
+  if (!w || typeof w !== 'object') return null;
+  const ws = document.getElementById('ws'), hs = document.getElementById('hs');
+  const cells = (v, el) => Math.max(+el.min, Math.min(+el.max, Math.round(Number(v)) || +el.value));
+  const nums = v => Array.isArray(v) ? v.map(Number).filter(n => Number.isInteger(n) && n >= 0) : [];
+  const keys = v => Array.isArray(v) ? v.filter(k => typeof k === 'string' && /^\d+,\d+$/.test(k)) : [];
+  const req = v => (Number.isFinite(Number(v)) && Number(v) > 0) ? Number(v) : null;
+  const paint = {};
+  if (w.paint && typeof w.paint === 'object' && !Array.isArray(w.paint)) {
+    for (const [k, v] of Object.entries(w.paint)) {
+      if (isHexColor(v) && /^(std|topbot|side|corner|mount)\|\d+,\d+,\d+x\d+$/.test(k)) paint[k] = v.toLowerCase();
+    }
+  }
+  const e = (w.excl && typeof w.excl === 'object') ? w.excl : {};
+  return {
+    wC: cells(w.wC, ws), hC: cells(w.hC, hs),
+    rowsV: Math.max(0, Math.round(Number(w.rowsV)) || 0),
+    reqW: req(w.reqW), reqH: req(w.reqH),
+    excl: {x:nums(e.x), y:nums(e.y), p:keys(e.p)},
+    add: keys(w.add),
+    paint,
+  };
+}
+
+function applyWallToGlobals(w) {
+  document.getElementById('ws').value = w.wC;
+  document.getElementById('hs').value = w.hC;
+  const rv = document.getElementById('rowsv');
+  rv.max = maxVerticalRows(w.hC);
+  rv.value = Math.min(w.rowsV, +rv.max);
+  REQ = {w: w.reqW, h: w.reqH};
+  EXCL = {x:new Set(w.excl.x), y:new Set(w.excl.y), p:new Set(w.excl.p)};
+  ADD = new Set(w.add);
+  PANEL_COLORS = {...w.paint};
+  for (const hex of Object.values(PANEL_COLORS)) if (!FILAMENT_PALETTE.includes(hex)) FILAMENT_PALETTE.push(hex);
+}
+
+function saveWalls() {
+  localStorage.setItem('skadis-walls', JSON.stringify({active: ACTIVE_WALL, walls: WALLS}));
+}
+
+function persistActiveWall() {
+  if (!WALLS.length) return;
+  WALLS[ACTIVE_WALL] = wallFromGlobals();
+  saveWalls();
+}
+
+function loadWalls() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('skadis-walls') || 'null');
+    const walls = saved && Array.isArray(saved.walls) ? saved.walls.map(cleanWall).filter(Boolean) : [];
+    if (walls.length) {
+      WALLS = walls;
+      ACTIVE_WALL = Math.max(0, Math.min(walls.length - 1, Math.round(Number(saved.active)) || 0));
+      applyWallToGlobals(WALLS[ACTIVE_WALL]);
+      return;
+    }
+  } catch(e) {}
+  WALLS = [wallFromGlobals()];
+  ACTIVE_WALL = 0;
+}
+
+function selectWall(i) {
+  if (i === ACTIVE_WALL || !WALLS[i]) return;
+  persistActiveWall();
+  ACTIVE_WALL = i;
+  applyWallToGlobals(WALLS[i]);
+  saveExclusions();
+  saveColors();
+  go();
+}
+
+function addWall() {
+  persistActiveWall();
+  const cur = WALLS[ACTIVE_WALL];
+  WALLS.push({...cur, excl:{x:[], y:[], p:[]}, add:[], paint:{}});
+  ACTIVE_WALL = WALLS.length - 1;
+  applyWallToGlobals(WALLS[ACTIVE_WALL]);
+  saveExclusions();
+  saveColors();
+  go();
+}
+
+function removeWall(i) {
+  if (WALLS.length <= 1 || !WALLS[i]) return;
+  persistActiveWall();
+  WALLS.splice(i, 1);
+  if (ACTIVE_WALL >= WALLS.length || ACTIVE_WALL > i) ACTIVE_WALL = Math.max(0, ACTIVE_WALL - 1);
+  else if (ACTIVE_WALL === i) ACTIVE_WALL = Math.min(i, WALLS.length - 1);
+  applyWallToGlobals(WALLS[ACTIVE_WALL]);
+  saveExclusions();
+  saveColors();
+  go();
+}
+
+function renderWalls() {
+  const el = document.getElementById('wallList');
+  if (!el) return;
+  el.innerHTML = WALLS.map((w, i) => {
+    const rm = WALLS.length > 1
+      ? `<span class="wall-remove" role="button" title="${t('removeWall')}" onclick="event.stopPropagation();removeWall(${i})">×</span>`
+      : '';
+    return `<button type="button" class="wall-card${i === ACTIVE_WALL ? ' on' : ''}" onclick="selectWall(${i})">` +
+      `<span class="wall-name">${t('wallName', i + 1)}</span>` +
+      `<span class="wall-meta">${fmt(w.wC*S)} × ${fmt(w.hC*S)}</span>${rm}</button>`;
+  }).join('');
+}
+
+// Mount points and layout of a wall that is not the active one: its own
+// exclusions / manual points are swapped in for the computation.
+function computeWallData(w, gapH) {
+  const saved = {EXCL, ADD};
+  EXCL = {x:new Set(w.excl.x), y:new Set(w.excl.y), p:new Set(w.excl.p)};
+  ADD = new Set(w.add);
+  try {
+    const rowsV = Math.min(w.rowsV, maxVerticalRows(w.hC));
+    const mp = computeMountPts(w.wC, w.hC, gapH, rowsV);
+    const lay = computeLayout(w.wC, w.hC, mp.pts);
+    return {wall: w, mp, pts: mp.pts, lay};
+  } finally {
+    w.excl = {x:[...EXCL.x], y:[...EXCL.y], p:[...EXCL.p]};
+    w.add = [...ADD];
+    EXCL = saved.EXCL; ADD = saved.ADD;
+  }
 }
 
 function resetExclAndGo() {
@@ -846,6 +1111,7 @@ function saveColors(){
     paint: PANEL_COLORS,
     selected: PAINT_COLOR
   }));
+  persistActiveWall();
 }
 function loadColors(){
   try {
@@ -924,6 +1190,7 @@ function clearExclusions() {
 function saveExclusions() {
   localStorage.setItem('skadis-excl', JSON.stringify({x:[...EXCL.x], y:[...EXCL.y], p:[...EXCL.p]}));
   localStorage.setItem('skadis-add', JSON.stringify([...ADD]));
+  persistActiveWall();
 }
 function loadExclusions() {
   try {
@@ -2193,6 +2460,12 @@ function exportConfig() {
     selected: PAINT_COLOR,
     assignments: {...PANEL_COLORS}
   };
+  // All wall sections (the top-level size/exclusion/paint fields above are
+  // the active wall, so older planner versions can still read the file).
+  persistActiveWall();
+  cfg.unit = UNIT;
+  cfg.activeWall = ACTIVE_WALL;
+  cfg.walls = WALLS.map(w => JSON.parse(JSON.stringify(w)));
   const blob = new Blob([JSON.stringify(cfg, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -2303,18 +2576,34 @@ function applyConfig(cfg) {
       if (!FILAMENT_PALETTE.includes(hex)) FILAMENT_PALETTE.push(hex);
     }
   }
+  REQ = {w:null, h:null};
+  if (cfg.unit === 'metric' || cfg.unit === 'imperial') {
+    UNIT = cfg.unit;
+    localStorage.setItem('skadis-unit', UNIT);
+  }
+  // Wall sections: use the saved list when present, otherwise the single
+  // board described by the top-level fields becomes the only wall.
+  const walls = Array.isArray(cfg.walls) ? cfg.walls.map(cleanWall).filter(Boolean) : [];
+  if (walls.length) {
+    WALLS = walls;
+    ACTIVE_WALL = Math.max(0, Math.min(walls.length - 1, Math.round(Number(cfg.activeWall)) || 0));
+    applyWallToGlobals(WALLS[ACTIVE_WALL]);
+  } else {
+    WALLS = [];
+  }
   PAINT_COLOR = isHexColor(cc.selected) && FILAMENT_PALETTE.includes(cc.selected.toLowerCase())
     ? cc.selected.toLowerCase()
     : FILAMENT_PALETTE[0];
   ERASE_MODE = false;
   COLOR_HOVER = -1;
+  if (!WALLS.length) { WALLS = [wallFromGlobals()]; ACTIVE_WALL = 0; }
   saveColors();
 
   saveExclusions();
   saveSizeExclusions();
   savePrefSizes();
   go();
-  cfgMsg(t('cfgImported', width, height));
+  cfgMsg(t('cfgImported', +wsEl.value, +hsEl.value));
 }
 
 function row(fill, border, n, name, sub, isCircle=false, isDiam=false, hk='') {
@@ -2434,7 +2723,14 @@ function rr(ctx,x,y,w,h,r){
 function diam(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();}
 function csz(wC,hC,maxW,maxH){return Math.max(5,Math.min(34,Math.floor(Math.min((maxW-80)/wC,(maxH-60)/hC))));}
 function canvasMaxW(){return Math.min(window.innerWidth<=768?window.innerWidth-36:window.innerWidth-340,1500);}
-function fmt(mm){if(mm>=1000)return(mm/1000).toFixed(2).replace(/\.?0+$/,'')+' '+t('unitM');if(mm>=100)return Math.round(mm/10)+' '+t('unitCm');return mm+' '+t('mm');}
+function trimNum(v, places){return v.toFixed(places).replace(/\.?0+$/,'');}
+function fmtMetric(mm){if(mm>=1000)return trimNum(mm/1000,2)+' '+t('unitM');if(mm>=100)return Math.round(mm/10)+' '+t('unitCm');return Math.round(mm)+' '+t('mm');}
+function fmtImperial(mm){const i=mm/25.4;if(i>=120)return trimNum(i/12,i>=240?1:2)+' '+t('unitFt');return trimNum(i,i>=10?1:2)+' '+t('unitIn');}
+function fmt(mm){return UNIT==='imperial'?fmtImperial(mm):fmtMetric(mm);}
+function fmtArea(mm2){
+  if(UNIT==='imperial'){const in2=mm2/645.16;return in2>=144?trimNum(in2/144,2)+' '+t('unitFt2'):Math.round(in2)+' '+t('unitIn2');}
+  return mm2>=1e6?trimNum(mm2/1e6,2)+' '+t('unitM2'):Math.round(mm2/100)+' '+t('unitCm2');
+}
 
 // ═══════════════════════════════════════════════════════════════
 // FRONT VIEW DRAW
@@ -2938,7 +3234,7 @@ function showTab(name){
   ['board','mount','cat','color'].forEach((t,i)=>{document.querySelectorAll('.tab')[i].classList.toggle('on',t===name);document.getElementById('v'+t).classList.toggle('on',t===name);});
   if(!G)return;
   if(name==='mount') drawMount(G.wC,G.hC,G.lay,G.pts);
-  if(name==='cat')   renderCatalog(G.bom, G.pts, G.lay);
+  if(name==='cat')   renderCatalog(G.bom, G.allPts, G.allLay);
   if(name==='color') { renderPalette(); drawColorView(); }
 }
 
@@ -2955,30 +3251,42 @@ function go(){
   localStorage.setItem('skadis-gap-h', gapH);
   localStorage.setItem('skadis-rows-v', rowsV);
 
-  document.getElementById('wv').textContent=fmt(wC*S);
-  document.getElementById('hv').textContent=fmt(hC*S);
-  document.getElementById('wh').textContent=`${wC} ${t('cells')} · ${fmt(wC*S)}`;
-  document.getElementById('hh').textContent=`${hC} ${t('cells')} · ${fmt(hC*S)}`;
-  document.getElementById('ghv').textContent=`${gapH*S} ${t('mm')}`;
+  persistActiveWall();
+  renderSizeControls(wC, hC);
+  renderWalls();
+  document.getElementById('ghv').textContent=fmt(gapH*S);
+  // Module sizes are defined in mm by the model, so max part size stays in mm.
   document.getElementById('mwv').textContent=`${MAX_W*S} ${t('mm')}`;
   document.getElementById('mhv').textContent=`${MAX_H*S} ${t('mm')}`;
   document.getElementById('gvv').textContent=t('rowsVUnit', rowsV);
 
   const mp  = computeMountPts(wC,hC,gapH,rowsV);
   const D={h:gapH, v:largestGap(mp.yPts)};
-  document.getElementById('di').textContent=`↔ ${gapH*S} ${t('mm')}  ↕ ${t('rowsVUnit', rowsV)}`;
+  document.getElementById('di').textContent=`↔ ${fmt(gapH*S)}  ↕ ${t('rowsVUnit', rowsV)}`;
   const pts = mp.pts;
   const lay = computeLayout(wC,hC,pts);
-  const b   = computeBOM(lay,pts);
 
-  G = {wC,hC,lay,pts,bom:b,xPts:mp.xPts,yPts:mp.yPts};
+  // Combine every wall for totals, print list and catalog.
+  const walls = WALLS.map((w, i) => i === ACTIVE_WALL ? {wall: w, mp, pts, lay} : computeWallData(w, gapH));
+  if (WALLS.length > 1) saveWalls(); // other walls may have dropped stale exclusions
+  const allLay = {mods:[], conns:[], mountConns:[]};
+  const allPts = [];
+  for (const d of walls) {
+    allLay.mods.push(...d.lay.mods);
+    allLay.conns.push(...d.lay.conns);
+    allLay.mountConns.push(...d.lay.mountConns);
+    allPts.push(...d.pts);
+  }
+  const b = computeBOM(allLay, allPts);
+
+  G = {wC,hC,lay,pts,bom:b,xPts:mp.xPts,yPts:mp.yPts,walls,allLay,allPts};
 
   renderExclusions(pts, D);
   renderSizeExclusions(lay);
   renderPalette();
 
   drawBoard(wC,hC,lay,pts);
-  renderBOM(b, lay);
+  renderBOM(b, allLay);
 
   const totMod=b.groups.filter(g=>g.role!=='mount').reduce((s,g)=>s+g.n,0);
   const totBrkt=b.total*2; // each mount position = bracket + dist connector
@@ -2986,13 +3294,14 @@ function go(){
   document.getElementById('st2').textContent=totMod;
   document.getElementById('st3').textContent=b.connCnt;
   document.getElementById('st4').textContent=b.total;
-  document.getElementById('st5').textContent=pts.length;
-  document.getElementById('mountPtsLabel').textContent=t('mountPtsLabel', pts.length);
-  const area=wC*S*hC*S;
-  document.getElementById('st6').textContent=area>=1e6?(area/1e6).toFixed(2)+' '+t('unitM2'):Math.round(area/100)+' '+t('unitCm2');
+  document.getElementById('st5').textContent=allPts.length;
+  document.getElementById('mountPtsLabel').textContent=t('mountPtsLabel', allPts.length);
+  document.getElementById('totalTitle').textContent = WALLS.length > 1 ? t('totalWalls', WALLS.length) : t('total');
+  const area=WALLS.reduce((a,w)=>a+w.wC*S*w.hC*S,0);
+  document.getElementById('st6').textContent=fmtArea(area);
 
   if(document.getElementById('vmount').classList.contains('on')) drawMount(wC,hC,lay,pts);
-  if(document.getElementById('vcat').classList.contains('on'))   renderCatalog(b,pts,lay);
+  if(document.getElementById('vcat').classList.contains('on'))   renderCatalog(b,allPts,allLay);
   if(document.getElementById('vcolor').classList.contains('on')) drawColorView();
 }
 
@@ -3030,15 +3339,19 @@ CONN_MODE = localStorage.getItem('skadis-conn') === 'all' ? 'all' : 'corner';
 loadSizeExclusions();
 loadPrefSizes();
 loadColors();
-applyI18n();
-setVariant(localStorage.getItem('skadis-variant') || 'mini');
+UNIT = detectUnit();
+// rowsv.max is still the HTML default here; widen it so the saved value
+// isn't clamped before go() computes the real limit for this height.
+document.getElementById('rowsv').max = 150;
 if (_savedRowsV != null) {
   document.getElementById('rowsv').value = _savedRowsV;
 } else if (_legacyGapV || _sdv) {
   const gap = _legacyGapV ? +_legacyGapV : oldDensityToGap(_sdv, 'v');
   document.getElementById('rowsv').value = Math.max(0, pickBounds(+document.getElementById('hs').value, gap, 'row').length - 2);
 }
-go();
+loadWalls();
+applyI18n();
+setVariant(localStorage.getItem('skadis-variant') || 'mini');
 setExclMode('off');
 // Hide tooltips when the page scrolls, but not when the print list scrolls a
 // hovered part's row into view.
@@ -3101,6 +3414,7 @@ window.addEventListener('keydown', e => {
   if (next === +slider.value) return;
 
   slider.value = next;
+  REQ[id === 'ws' ? 'w' : 'h'] = null;
   resetExclAndGo();
 });
 </script>

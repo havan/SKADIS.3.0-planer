@@ -45,6 +45,16 @@ then runs:
    `renderExclusions`, `renderSizeExclusions`, `renderPalette`, `drawColorView`.
    `drawColorView` is the interactive paint canvas for the **Filament colors** tab.
 
+### Wall sections
+
+`WALLS[ACTIVE_WALL]` is mirrored by the usual globals (`ws`/`hs`/`rowsv` sliders,
+`REQ`, `EXCL`, `ADD`, `PANEL_COLORS`); `persistActiveWall()` copies them back and runs
+from `go()`, `saveExclusions()` and `saveColors()`. Other walls are laid out by
+`computeWallData()`, which temporarily swaps their `EXCL`/`ADD` in. `go()` builds
+`G.allLay` / `G.allPts` from every wall; the BOM, totals and catalog use those, the
+canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt`,
+`fmtArea`) and the typed size inputs; the engine always works in 40 mm cells.
+
 ### Critical invariants
 
 - **Max part size**: `MAX` is the selected set's limit; `MAX_W`/`MAX_H` (≤ `MAX`) are
@@ -102,13 +112,15 @@ then runs:
 | `skadis-theme` | `light` or empty for dark |
 | `skadis-excl` | JSON `{x:[], y:[], p:["x,y"]}` mount exclusions |
 | `skadis-add` | JSON array of user-placed mount points `"x,y"` |
+| `skadis-unit` | `metric` / `imperial` (display + typed size inputs only) |
+| `skadis-walls` | JSON `{active, walls:[{wC,hC,rowsV,reqW,reqH,excl:{x,y,p},add,paint}]}` |
 | `skadis-conn` | connector mode `corner` / `all` |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
 | `skadis-pref-sizes` | JSON array of preferred `role|wCxhC` panel sizes |
 | `skadis-colors` | JSON `{palette:["#rrggbb"], selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
 
 Exported config (`exportConfig`, version 1) contains: `variant`,
-`maxPartWidthCells`, `maxPartHeightCells`, `widthCells`,
+`maxPartWidthCells`, `maxPartHeightCells`, `unit`, `activeWall`, `walls[]`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
 `mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,

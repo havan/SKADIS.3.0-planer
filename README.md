@@ -19,20 +19,23 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Mount exclusions** *(added 2026-04-11)* — skip individual mount points, whole rows, or whole columns (e.g. when a wire runs behind that part of the wall)
 - 🆕 **Manual mount points** — click any grid intersection to add a mount point, or remove an automatic one
 - 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
+- 🆕 **Imperial / metric input** — type the board size in millimetres or inches; it is rounded to the nearest 40mm cell and the difference is shown
+- 🆕 **Wall sections** — plan several wall areas in one project; totals, print list and catalog combine them
 - 🆕 **Connector modes & tooltips** — connectors are placed only where the model has sockets; choose *Corners only* or *All points*; hover mount points and connectors on the board for details
 
 ## How to use
 
 1. Choose your **printer bed size** — Mini, Standard, or XL (see below), and optionally lower the **max part size** width/height
-2. Set board **width** and **height** using the sliders (in 40mm cells), or the arrow keys — `←` `→` for width, `↑` `↓` for height, one cell per press
-3. In **Panel sizes**, click any size your printer can't handle to exclude it (see below)
-4. Set **horizontal mount spacing** and choose the **number of interior vertical mount rows**; top and bottom rows stay fixed
-5. Switch between **Board layout**, **Wall mounting**, **Parts catalog** and **Filament colors** tabs
-6. Paint panels with filament colours in **Filament colors** (or apply a preset)
-7. Use the **Print list** in the sidebar as your shopping/printing checklist
-8. Use **Configuration → Export / Import** to save or restore the whole plan
-9. Toggle **RU / EN** in the top-right corner to switch language (the first visit follows the browser locale)
-10. Toggle **☀ / ☾** to switch between dark and light themes
+2. Set board **width** and **height** using the sliders (in 40mm cells), the arrow keys — `←` `→` for width, `↑` `↓` for height, one cell per press — or type a size in **mm** or **in** (toggle next to *Board size*)
+3. Add **wall sections** if your project spans several wall areas
+4. In **Panel sizes**, click any size your printer can't handle to exclude it (see below)
+5. Set **horizontal mount spacing** and choose the **number of interior vertical mount rows**; top and bottom rows stay fixed
+6. Switch between **Board layout**, **Wall mounting**, **Parts catalog** and **Filament colors** tabs
+7. Paint panels with filament colours in **Filament colors** (or apply a preset)
+8. Use the **Print list** in the sidebar as your shopping/printing checklist
+9. Use **Configuration → Export / Import** to save or restore the whole plan
+10. Toggle **RU / EN** in the top-right corner to switch language (the first visit follows the browser locale)
+11. Toggle **☀ / ☾** to switch between dark and light themes
 
 ## Printer bed size
 
@@ -45,6 +48,12 @@ The 3D model comes in three package variants for different printer build plate s
 | **XL** | 320×320mm (8×8 cells) | ~350×350mm | `XL_comp.3mf` | 35 plates |
 
 Standard includes all mini plates (for modules ≤160mm) plus larger sizes. XL includes mini + standard + extra-large sizes.
+
+### Units & wall sections 🆕
+
+The layout always works in 40mm SKADIS cells. Use the **mm / in** toggle next to *Board size* to type sizes in millimetres or inches: the typed size is rounded to the nearest cell, and the hint below shows the printable size and how far it is from what you typed. Lengths and areas across the planner follow the selected unit; module sizes and plate data stay in mm. On first visit the unit follows the browser locale (inches for `en-US`).
+
+**Wall sections** let one project cover several wall areas (e.g. two sides of a corner). Each wall has its own size, interior mount rows, mount point changes and filament paint; the printer bed, max part size, mount spacing, connector mode and panel size rules are shared. The front, rear and colour views show the selected wall; **Total**, the **Print list** and the **Parts catalog** add up all walls.
 
 ### Max part size 🆕
 
@@ -73,6 +82,7 @@ The mount grid is built so that the spans between mounts form a palindrome aroun
 **Configuration → Export** downloads a `skadis-config-<width>x<height>.json` file containing:
 
 - printer bed size (Mini / Standard / XL) and max part width/height
+- display unit and every wall section (size, requested size, mount rows, mount changes, paint); the top-level size fields describe the selected wall so older versions can still read the file
 - board width and height
 - horizontal mount spacing and number of vertical mount rows
 - mount exclusions (columns, rows, points)
