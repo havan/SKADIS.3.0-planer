@@ -56,7 +56,7 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
    It takes the height left over below the controls; on a viewport too short
    for that, min-height keeps a usable list and the controls scroll on their own. */
 .sc-controls{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
-.sc-scroll{flex:1 1 0px;min-height:150px;display:flex;flex-direction:column}
+.sc-scroll{flex:1 1 0px;min-height:min(45vh,420px);display:flex;flex-direction:column}
 .sc-scroll>.panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #bom{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
 .panel{padding:13px 15px;border-bottom:1px solid var(--b1)}
@@ -130,6 +130,20 @@ aside{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-di
 .bz{font-family:var(--mono);font-size:11px;color:var(--t3)}
 .bsw{width:8px;height:8px;border-radius:2px;flex-shrink:0;margin-top:3px}
 .bsw.c{border-radius:50%}.bsw.d{transform:rotate(45deg);border-radius:1px}
+.print-progress{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:5px}
+.plate-chip{min-width:18px;height:18px;border-radius:3px;border:1px solid var(--b2);background:var(--bg);color:var(--t3);font-family:var(--mono);font-size:9px;line-height:16px;padding:0 2px;text-align:center;cursor:pointer}
+.plate-chip:hover{border-color:var(--acc);color:var(--t1)}
+.plate-chip.sent{background:rgba(239,160,78,.16);border-color:var(--acc2);color:var(--acc2)}
+.plate-chip.printed{background:rgba(62,170,101,.18);border-color:#3eaa65;color:#3eaa65}
+.print-summary{font-family:var(--mono);font-size:10px;color:var(--t3);margin-left:3px}
+.overall-progress{margin:0 0 8px;padding:8px 9px;background:var(--bg);border:1px solid var(--b1);border-radius:5px}
+.overall-progress-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.overall-progress-title{font-size:12px;color:var(--t2)}
+.overall-progress-count{font-family:var(--mono);font-size:11px;color:var(--t1);white-space:nowrap}
+.overall-progress-track{height:8px;display:flex;overflow:hidden;background:var(--s3);border:1px solid var(--b1);border-radius:3px}
+.overall-progress-done{background:#3eaa65}
+.overall-progress-sent{background:var(--acc2)}
+.overall-progress-detail{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:5px}
 main{overflow:auto;display:flex;flex-direction:column}
 .tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--b1);flex-shrink:0}
 .tab{padding:10px 15px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;border:none;background:none;font-family:var(--sans);white-space:nowrap;transition:all .12s}
@@ -299,7 +313,14 @@ canvas{display:block}
   </div>
   </div>
   <div class="sc-scroll">
-    <div class="panel"><div class="ptitle" data-i18n="printList">Print list</div><div id="bom"></div></div>
+    <div class="panel">
+      <div class="ptitle" style="display:flex;align-items:center;gap:6px">
+        <span data-i18n="printList">Print list</span><span class="info" data-tip="printHint">i</span>
+        <button id="progressClear" onclick="clearPrintProgress()" style="margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:2px 7px;color:var(--t2);cursor:pointer;letter-spacing:.05em;text-transform:none;display:none" data-i18n="progressClear">reset</button>
+      </div>
+      <div class="overall-progress" id="overallPrintProgress"></div>
+      <div id="bom"></div>
+    </div>
   </div>
 </aside>
 <main>
@@ -418,6 +439,16 @@ const I18N = {
     connectors:'Connectors', brackets:'Brackets', mountPts:'mount points',
     mountPtsLabel:n=>n===1?'mount point':'mount points',
     printList:'Print list', tabBoard:'Board layout', tabMount:'Wall mounting',
+    printHint:'Track printing: each numbered chip is one plate (one part, or one connector sheet). Click a chip to mark plates 1…n as sent to the printer, click again to mark them printed. Shift-click changes only that plate. Printed and sent panels are marked on the board.',
+    progressClear:'reset', progressClearConfirm:'Reset printing progress for all parts?',
+    printStatusNot:'not printed', printStatusSent:'sent to printer', printStatusDone:'printed',
+    printStatusSummary:(done,sent,total)=>sent ? `${done}/${total} printed · ${sent} sent` : `${done}/${total} printed`,
+    printStatusShortcut:(plate,state)=>`Set plates 1–${plate} to ${state}. Shift-click changes only this plate.`,
+    printStatusCorrect:(plate)=>`Set the printed count to ${plate}. Shift-click changes only this plate.`,
+    printStatusUndo:(plate)=>`Mark plate ${plate} as not printed.`,
+    printProgressTitle:'Printing progress',
+    printProgressCount:(done,total)=>`${done} of ${total} plates`,
+    printProgressDetail:(done,sent,remaining)=>`${done} printed · ${sent} sent · ${remaining} remaining`,
     config:'Configuration', cfgExport:'Export', cfgImport:'Import',
     cfgExported:'Config downloaded as a JSON file.',
     cfgImported:(w,h)=>`Config loaded: ${w}×${h} cells.`,
@@ -508,6 +539,16 @@ const I18N = {
     connectors:'Коннекторов', brackets:'Кронштейнов', mountPts:'точек крепления',
     mountPtsLabel:n=>`${pluralRu(n,'точка','точки','точек')} крепления`,
     printList:'Список для печати', tabBoard:'Схема доски', tabMount:'Крепление к стене',
+    printHint:'Отслеживание печати: каждая пронумерованная плашка — одна пластина (одна деталь или один лист коннекторов). Клик отмечает пластины 1…n как отправленные на принтер, повторный клик — как напечатанные. Shift-клик меняет только эту пластину. Напечатанные и отправленные панели отмечаются на доске.',
+    progressClear:'сброс', progressClearConfirm:'Сбросить прогресс печати всех деталей?',
+    printStatusNot:'не напечатано', printStatusSent:'отправлено на принтер', printStatusDone:'напечатано',
+    printStatusSummary:(done,sent,total)=>sent ? `${done}/${total} напечатано · ${sent} отправлено` : `${done}/${total} напечатано`,
+    printStatusShortcut:(plate,state)=>`Установить пластины 1–${plate}: ${state}. Shift-клик изменяет только эту пластину.`,
+    printStatusCorrect:(plate)=>`Установить количество напечатанных: ${plate}. Shift-клик изменяет только эту пластину.`,
+    printStatusUndo:(plate)=>`Отметить пластину ${plate} как не напечатанную.`,
+    printProgressTitle:'Прогресс печати',
+    printProgressCount:(done,total)=>`${done} из ${total} пластин`,
+    printProgressDetail:(done,sent,remaining)=>`${done} напечатано · ${sent} отправлено · ${remaining} осталось`,
     config:'Конфигурация', cfgExport:'Экспорт', cfgImport:'Импорт',
     cfgExported:'Конфигурация скачана в JSON-файл.',
     cfgImported:(w,h)=>`Конфигурация загружена: ${w}×${h} ячеек.`,
@@ -621,6 +662,8 @@ const THEME_COLORS = {
     slotCorner:'#0c0800', slotMount:'#120a00', slotStd:'#06101a', slotRing:'#706010',
     connFill:'#e55c25', mountConnFill:'#38c8b8',
     hlFill:'rgba(255,255,255,.08)', hlStroke:'rgba(255,255,255,.7)',
+    printedFill:'rgba(62,170,101,.28)', printedStroke:'#5fd27f',
+    sentFill:'rgba(239,160,78,.22)', sentStroke:'#efa04e',
     rearBg:'#050506', rearFill:'#0a0a08', rearGrid:'#111110', rearAxis:'#252520', rearStroke:'#1e1e1a',
     cornerBrFill:'#1c1005', cornerBrStroke:'#c09030', cornerDot:'#d4a050', cornerRing:'#806010', cornerLbl:'#c09030',
     sideFill:'#101830', sideStroke:'#305090', sideDash:'#3a5898', sideDot:'#6090b8', sideLbl:'#405090',
@@ -644,6 +687,8 @@ const THEME_COLORS = {
     slotCorner:'#e8d8b0', slotMount:'#e8d0a0', slotStd:'#c8d8e8', slotRing:'#a09030',
     connFill:'#d04e18', mountConnFill:'#0f8a80',
     hlFill:'rgba(0,0,0,.06)', hlStroke:'rgba(0,0,0,.6)',
+    printedFill:'rgba(42,145,72,.22)', printedStroke:'#247a3d',
+    sentFill:'rgba(200,128,48,.22)', sentStroke:'#a86720',
     rearBg:'#e8e6e0', rearFill:'#f0eee8', rearGrid:'#d8d6d0', rearAxis:'#a0988c', rearStroke:'#b0aaa0',
     cornerBrFill:'#f0e0c0', cornerBrStroke:'#b08030', cornerDot:'#c09030', cornerRing:'#a08020', cornerLbl:'#8a6818',
     sideFill:'#d0daf0', sideStroke:'#305090', sideDash:'#4060a0', sideDot:'#3050a0', sideLbl:'#2a4888',
@@ -1941,6 +1986,7 @@ function shortFile(name) {
 
 function renderBOM(b, lay) {
   const FILE2 = 'SKADIS_modular_board_3.0_mounting.3mf';
+  CURRENT_PRINT_REQUIREMENTS = [];
 
   // Regular modules only (no mount replacements)
   const normals = b.groups
@@ -1973,20 +2019,20 @@ function renderBOM(b, lay) {
     if (cInfo && cInfo.file === file) {
       const plTL = plateFor('corner',40,40,'TL');
       const plTR = plateFor('corner',40,40,'TR');
-      if (cTL > 0) h += row(TC().RF.corner, TC().RB.corner, cTL, `${t('partCorner')} 40×40 ${t('mm')}`, `40×40×5.2 ${t('mm')} · ${t('plate')} ${plTL.plate} · ${t('varTLBL')}`, false, false, 'corner|40|40');
-      if (cTR > 0) h += row(TC().RF.corner, TC().RB.corner, cTR, `${t('partCorner')} 40×40 ${t('mm')}`, `40×40×5.2 ${t('mm')} · ${t('plate')} ${plTR.plate} · ${t('varTRBR')}`, false, false, 'corner|40|40');
+      if (cTL > 0) h += row(TC().RF.corner, TC().RB.corner, cTL, `${t('partCorner')} 40×40 ${t('mm')}`, `40×40×5.2 ${t('mm')} · ${t('plate')} ${plTL.plate} · ${t('varTLBL')}`, false, false, 'corner|40|40', `module|${plTL.file}|pl${plTL.plate}|corner|TLBL|40x40`, cTL);
+      if (cTR > 0) h += row(TC().RF.corner, TC().RB.corner, cTR, `${t('partCorner')} 40×40 ${t('mm')}`, `40×40×5.2 ${t('mm')} · ${t('plate')} ${plTR.plate} · ${t('varTRBR')}`, false, false, 'corner|40|40', `module|${plTR.file}|pl${plTR.plate}|corner|TRBR|40x40`, cTR);
     }
     for (const g of items) {
       const roleLabel = {topbot:t('partTopbot'), side:t('partSide'), std:t('partStd')}[g.role] ?? t('partStd');
       const hk = `${g.role}|${g.wMm}|${g.hMm}`;
-      h += row(TC().RF[g.role], TC().RB[g.role], g.n, `${roleLabel} ${g.wMm}×${g.hMm} ${t('mm')}`, `${g.wMm}×${g.hMm}×5.2 ${t('mm')} · ${t('plate')} ${g._plate}`, false, false, hk);
+      h += row(TC().RF[g.role], TC().RB[g.role], g.n, `${roleLabel} ${g.wMm}×${g.hMm} ${t('mm')}`, `${g.wMm}×${g.hMm}×5.2 ${t('mm')} · ${t('plate')} ${g._plate}`, false, false, hk, `module|${g._file}|pl${g._plate}|${g.role}|${g.wMm}x${g.hMm}`, g.n);
     }
   }
 
   // ── Connectors
   const ci = connectorInfo();
   h += `<div class="bsec">${t('secConn')} · ${shortFile(ci.file)} · ${t('plate')} ${ci.plate}</div>`;
-  h += row(TC().bomConn, TC().bomConnBdr, b.connCnt, t('partConnector'), `20×20×3.5 ${t('mm')} · ${t('connSheetsLine', b.connSheets, ci.perSheet)}`, true, false, '');
+  h += row(TC().bomConn, TC().bomConnBdr, b.connCnt, t('partConnector'), `20×20×3.5 ${t('mm')} · ${t('connSheetsLine', b.connSheets, ci.perSheet)}`, true, false, '', `connector|${ci.file}|pl${ci.plate}|sheet`, b.connSheets);
 
   // ── Mounting
   h += `<div class="bsec">${t('secMount')} · ${shortFile(FILE2)}</div>`;
@@ -2006,11 +2052,12 @@ function renderBOM(b, lay) {
     const hdrEnter = `onmouseenter="MHK='${r.key}';if(document.getElementById('vmount').classList.contains('on'))redrawMount();highlightBOMMount('${r.key}')"`;
     const hdrLeave = `onmouseleave="MHK=null;if(document.getElementById('vmount').classList.contains('on'))redrawMount();highlightBOMMount(null)"`;
     h += `<div style="font-size:11px;color:var(--t2);padding:6px 0 2px;font-weight:500;border-top:1px solid var(--b1);margin-top:2px;cursor:pointer" ${hdrEnter} ${hdrLeave}>${t(M.bracketKey)} ${t('shGroup',r.n)}</div>`;
-    h += row(r.f, r.bdr, r.n, t(M.bracketKey), `${t('plate')} ${M.bpl} · ${t('mountingShort')}`, false, r.isDiam, mountHK);
-    h += row(TC().bomMountDist, TC().bomMountDistBdr, r.n, t(M.distKey), `${t('plate')} ${M.dpl} · ${t('mountingShort')}`, false, false, mountHK);
+    h += row(r.f, r.bdr, r.n, t(M.bracketKey), `${t('plate')} ${M.bpl} · ${t('mountingShort')}`, false, r.isDiam, mountHK, `mount|${FILE2}|pl${M.bpl}|${r.key}|bracket`, r.n);
+    h += row(TC().bomMountDist, TC().bomMountDistBdr, r.n, t(M.distKey), `${t('plate')} ${M.dpl} · ${t('mountingShort')}`, false, false, mountHK, `mount|${FILE2}|pl${M.dpl}|${r.key}|distance`, r.n);
   }
 
   document.getElementById('bom').innerHTML = h;
+  renderOverallPrintProgress();
 }
 
 function renderExclusions(pts, D) {
@@ -2464,6 +2511,7 @@ function exportConfig() {
   // the active wall, so older planner versions can still read the file).
   persistActiveWall();
   cfg.unit = UNIT;
+  cfg.printProgress = {...PRINT_PROGRESS};
   cfg.activeWall = ACTIVE_WALL;
   cfg.walls = WALLS.map(w => JSON.parse(JSON.stringify(w)));
   const blob = new Blob([JSON.stringify(cfg, null, 2)], {type:'application/json'});
@@ -2577,6 +2625,8 @@ function applyConfig(cfg) {
     }
   }
   REQ = {w:null, h:null};
+  PRINT_PROGRESS = cleanPrintProgress(cfg.printProgress);
+  savePrintProgress();
   if (cfg.unit === 'metric' || cfg.unit === 'imperial') {
     UNIT = cfg.unit;
     localStorage.setItem('skadis-unit', UNIT);
@@ -2606,7 +2656,7 @@ function applyConfig(cfg) {
   cfgMsg(t('cfgImported', +wsEl.value, +hsEl.value));
 }
 
-function row(fill, border, n, name, sub, isCircle=false, isDiam=false, hk='') {
+function row(fill, border, n, name, sub, isCircle=false, isDiam=false, hk='', progressKey='', progressTotal=n) {
   let sw;
   if (isDiam)       sw = `<div class="bsw d" style="background:${fill};border:1px solid ${border}"></div>`;
   else if(isCircle) sw = `<div class="bsw c" style="background:${fill};border:1px solid ${border}"></div>`;
@@ -2625,10 +2675,176 @@ function row(fill, border, n, name, sub, isCircle=false, isDiam=false, hk='') {
     enter = `onmouseenter="HK='${hk}';${mountTrigger}redrawBoard();highlightBOMRow('${hk}')"`;
     leave = `onmouseleave="HK=null;${mountReset}redrawBoard();highlightBOMRow(null)"`;
   }
+  const progress = renderPrintProgress(progressKey, progressTotal);
+  if (progressKey && progressTotal > 0) CURRENT_PRINT_REQUIREMENTS.push({key:progressKey, total:progressTotal});
   return `<div class="brow" ${hkAttr} ${enter} ${leave} style="cursor:${hk?'pointer':'default'}">${sw}
     <div class="bcnt">×${n}</div>
-    <div><div class="bn">${name}</div><div class="bz">${sub}</div></div>
+    <div style="flex:1;min-width:0"><div class="bn">${name}</div><div class="bz">${sub}</div>${progress}</div>
   </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PRINT TRACKING
+// ═══════════════════════════════════════════════════════════════
+// PRINT_PROGRESS maps a plate key (file + plate + part) to one state per
+// copy: 'not' | 'sent' | 'printed'. Connectors are tracked per sheet.
+const PRINT_STATES = ['not','sent','printed'];
+let PRINT_PROGRESS = {};
+let CURRENT_PRINT_REQUIREMENTS = [];
+
+function cleanPrintProgress(progress) {
+  const out = {};
+  if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return out;
+  for (const [key, value] of Object.entries(progress)) {
+    if (!Array.isArray(value)) continue;
+    const states = value.map(v => PRINT_STATES.includes(v) ? v : 'not');
+    if (states.some(v => v !== 'not')) out[key] = states;
+  }
+  return out;
+}
+function loadPrintProgress() {
+  try { PRINT_PROGRESS = cleanPrintProgress(JSON.parse(localStorage.getItem('skadis-print-progress') || '{}')); }
+  catch(e) { PRINT_PROGRESS = {}; }
+}
+function savePrintProgress() {
+  localStorage.setItem('skadis-print-progress', JSON.stringify(PRINT_PROGRESS));
+}
+function clearPrintProgress() {
+  if (!Object.keys(PRINT_PROGRESS).length) return;
+  if (!confirm(t('progressClearConfirm'))) return;
+  PRINT_PROGRESS = {};
+  savePrintProgress();
+  go();
+}
+
+function printProgressFor(key, total) {
+  const states = Array.isArray(PRINT_PROGRESS[key]) ? PRINT_PROGRESS[key].slice(0, total) : [];
+  while (states.length < total) states.push('not');
+  return states;
+}
+
+// Click: plates 1…index become 'sent', then 'printed'. Clicking a printed
+// plate either sets the printed count to it, or un-prints it if it is the
+// last one. Shift-click cycles only that plate.
+function cyclePrintItem(encodedKey, index, total, single=false) {
+  const key = decodeURIComponent(encodedKey);
+  const states = printProgressFor(key, total);
+  const next = PRINT_STATES[(PRINT_STATES.indexOf(states[index]) + 1) % PRINT_STATES.length];
+  if (single) {
+    states[index] = next;
+  } else if (states[index] === 'not') {
+    for (let i = 0; i <= index; i++) if (states[i] !== 'printed') states[i] = 'sent';
+  } else if (states[index] === 'sent') {
+    for (let i = 0; i <= index; i++) states[i] = 'printed';
+    for (let i = index + 1; i < total; i++) states[i] = 'not';
+  } else {
+    const hasLaterProgress = states.slice(index + 1).some(s => s !== 'not');
+    if (hasLaterProgress) {
+      for (let i = 0; i <= index; i++) states[i] = 'printed';
+      for (let i = index + 1; i < total; i++) states[i] = 'not';
+    } else {
+      states[index] = 'not';
+    }
+  }
+  if (states.every(v => v === 'not')) delete PRINT_PROGRESS[key];
+  else PRINT_PROGRESS[key] = states;
+  savePrintProgress();
+  go();
+}
+
+function printStateLabel(state) {
+  if (state === 'printed') return t('printStatusDone');
+  if (state === 'sent') return t('printStatusSent');
+  return t('printStatusNot');
+}
+
+function renderPrintProgress(key, total) {
+  if (!key || total < 1) return '';
+  const states = printProgressFor(key, total);
+  const done = states.filter(v => v === 'printed').length;
+  const sent = states.filter(v => v === 'sent').length;
+  const encoded = encodeURIComponent(key);
+  const chips = states.map((state, i) => {
+    const hasLaterProgress = states.slice(i + 1).some(v => v !== 'not');
+    const title = state === 'printed'
+      ? t(hasLaterProgress ? 'printStatusCorrect' : 'printStatusUndo', i + 1)
+      : t('printStatusShortcut', i + 1, printStateLabel(PRINT_STATES[PRINT_STATES.indexOf(state) + 1]));
+    return `<button class="plate-chip ${state}" type="button" onclick="event.stopPropagation();cyclePrintItem('${encoded}',${i},${total},event.shiftKey)" title="${title}">${i + 1}</button>`;
+  }).join('');
+  return `<div class="print-progress">${chips}<span class="print-summary">${t('printStatusSummary', done, sent, total)}</span></div>`;
+}
+
+function renderOverallPrintProgress() {
+  const el = document.getElementById('overallPrintProgress');
+  if (!el) return;
+  const req = new Map();
+  for (const {key, total} of CURRENT_PRINT_REQUIREMENTS) req.set(key, Math.max(req.get(key) || 0, total));
+  let total = 0, done = 0, sent = 0;
+  for (const [key, count] of req) {
+    const states = printProgressFor(key, count);
+    total += count;
+    done += states.filter(s => s === 'printed').length;
+    sent += states.filter(s => s === 'sent').length;
+  }
+  const remaining = Math.max(0, total - done - sent);
+  const donePct = total ? done / total * 100 : 0;
+  const sentPct = total ? sent / total * 100 : 0;
+  el.innerHTML = `
+    <div class="overall-progress-top">
+      <span class="overall-progress-title">${t('printProgressTitle')}</span>
+      <strong class="overall-progress-count">${t('printProgressCount', done, total)}</strong>
+    </div>
+    <div class="overall-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${t('printProgressTitle')}">
+      <span class="overall-progress-done" style="width:${donePct}%"></span>
+      <span class="overall-progress-sent" style="width:${sentPct}%"></span>
+    </div>
+    <div class="overall-progress-detail">${t('printProgressDetail', done, sent, remaining)}</div>`;
+  document.getElementById('progressClear').style.display = Object.keys(PRINT_PROGRESS).length ? 'inline-block' : 'none';
+}
+
+// Which plate keys a placed module consumes, and the counter used to map
+// the n-th module of that kind to the n-th plate of its row.
+function moduleProgressInfo(m) {
+  const wMm = m.wC * S, hMm = m.hC * S;
+  if (m.role === 'corner') {
+    const group = m.variant === 'TL' || m.variant === 'BL' ? 'TLBL' : 'TRBR';
+    const pf = plateFor('corner', wMm, hMm, m.variant);
+    return {counterKey:`corner|${group}`, keys:[`module|${pf.file}|pl${pf.plate}|corner|${group}|40x40`]};
+  }
+  if (m.role === 'mount') {
+    const M = MOUNTS[m.mountKey];
+    const file = 'SKADIS_modular_board_3.0_mounting.3mf';
+    return {counterKey:`mount|${m.mountKey}`, keys:[
+      `mount|${file}|pl${M.bpl}|${m.mountKey}|bracket`,
+      `mount|${file}|pl${M.dpl}|${m.mountKey}|distance`,
+    ]};
+  }
+  const pf = plateFor(m.role, wMm, hMm);
+  return {counterKey:`${m.role}|${wMm}|${hMm}`, keys:[`module|${pf.file}|pl${pf.plate}|${m.role}|${wMm}x${hMm}`]};
+}
+
+function modulePrintState(m, counters) {
+  const info = moduleProgressInfo(m);
+  const index = counters.get(info.counterKey) || 0;
+  counters.set(info.counterKey, index + 1);
+  const states = info.keys.map(key => (PRINT_PROGRESS[key] && PRINT_PROGRESS[key][index]) || 'not');
+  if (states.every(s => s === 'printed')) return 'printed';
+  if (states.some(s => s === 'sent' || s === 'printed')) return 'sent';
+  return 'not';
+}
+
+// Counters for the active wall start after the modules of the walls before
+// it, so each plate maps to exactly one panel across the whole project.
+function printCountersForActiveWall() {
+  const counters = new Map();
+  if (!G || !G.walls) return counters;
+  for (let i = 0; i < ACTIVE_WALL && i < G.walls.length; i++) {
+    for (const m of G.walls[i].lay.mods) {
+      const k = moduleProgressInfo(m).counterKey;
+      counters.set(k, (counters.get(k) || 0) + 1);
+    }
+  }
+  return counters;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2826,6 +3042,29 @@ function drawBoard(wC,hC,lay,pts){
     for(const s of lay.seams.v){ctx.beginPath();ctx.moveTo(MX+s.x*C,MY+s.y1*C);ctx.lineTo(MX+s.x*C,MY+s.y2*C);ctx.stroke();}
     for(const s of lay.seams.h){ctx.beginPath();ctx.moveTo(MX+s.x1*C,MY+s.y*C);ctx.lineTo(MX+s.x2*C,MY+s.y*C);ctx.stroke();}
     ctx.setLineDash([]);
+  }
+
+  // Printing status overlay: each sent / printed plate maps to one matching
+  // panel in stable board order, so the layout doubles as a progress map.
+  if (Object.keys(PRINT_PROGRESS).length) {
+    const counters = printCountersForActiveWall();
+    for (const m of mods) {
+      const status = modulePrintState(m, counters);
+      if (status === 'not') continue;
+      const px=MX+m.x*C, py=MY+m.y*C, pw=m.wC*C, ph=m.hC*C;
+      const r = Math.min(3, Math.max(0, pw/8));
+      ctx.fillStyle = status === 'printed' ? P.printedFill : P.sentFill;
+      rr(ctx,px+1,py+1,pw-2,ph-2,r); ctx.fill();
+      ctx.strokeStyle = status === 'printed' ? P.printedStroke : P.sentStroke;
+      ctx.lineWidth = Math.max(1.5, Math.min(3, C*.12));
+      rr(ctx,px+1,py+1,pw-2,ph-2,r); ctx.stroke();
+      if (!tiny && pw >= 14 && ph >= 12) {
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.font = `600 ${Math.max(8, Math.min(13, C*.36))}px sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText(status === 'printed' ? '✓' : '→', px + pw - 4, py + Math.max(10, Math.min(14, C*.42)));
+      }
+    }
   }
 
   // Highlight overlay
@@ -3339,6 +3578,7 @@ CONN_MODE = localStorage.getItem('skadis-conn') === 'all' ? 'all' : 'corner';
 loadSizeExclusions();
 loadPrefSizes();
 loadColors();
+loadPrintProgress();
 UNIT = detectUnit();
 // rowsv.max is still the HTML default here; widen it so the saved value
 // isn't clamped before go() computes the real limit for this height.

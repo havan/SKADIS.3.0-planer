@@ -21,6 +21,7 @@ Interactive layout calculator for the **IKEA SKADIS Modular Pegboard 3.0** — a
 - 🆕 **Keyboard resizing** *(added 2026-09-20)* — resize the board with the arrow keys from anywhere on the page; the `⌨` button in the header shows the mapping
 - 🆕 **Imperial / metric input** — type the board size in millimetres or inches; it is rounded to the nearest 40mm cell and the difference is shown
 - 🆕 **Wall sections** — plan several wall areas in one project; totals, print list and catalog combine them
+- 🆕 **Print tracking** — mark each plate as sent to the printer or printed; progress shows in the print list and on the board
 - 🆕 **Connector modes & tooltips** — connectors are placed only where the model has sockets; choose *Corners only* or *All points*; hover mount points and connectors on the board for details
 
 ## How to use
@@ -55,6 +56,10 @@ The layout always works in 40mm SKADIS cells. Use the **mm / in** toggle next to
 
 **Wall sections** let one project cover several wall areas (e.g. two sides of a corner). Each wall has its own size, interior mount rows, mount point changes and filament paint; the printer bed, max part size, mount spacing, connector mode and panel size rules are shared. The front, rear and colour views show the selected wall; **Total**, the **Print list** and the **Parts catalog** add up all walls.
 
+### Print tracking 🆕
+
+Every row in the **Print list** has one numbered chip per plate (per part, or per connector sheet). Click a chip to mark plates 1…n as **sent to the printer**, click again to mark them **printed**; clicking a printed chip sets the printed count back to it. **Shift-click** changes only that plate. The bar above the list sums up all plates, and the board marks the matching panels green (printed ✓) or orange (sent →). Plates map to panels in board order across all wall sections. **reset** clears all progress. Progress is saved in the browser and in the exported config.
+
 ### Max part size 🆕
 
 **Max part size** sets the largest module the layout may use, separately for width and height (in 40mm steps, up to the set's maximum). Lower it when your bed is smaller than the set is made for — for example a bed that fits 240mm left-to-right but only 200mm front-to-back — or when you prefer more, smaller parts. Width also limits top/bottom modules, height limits side modules. When you switch bed size, a slider that was at the old maximum follows to the new one. For finer control (e.g. allow 200×240 but not 240×240) combine it with **Panel sizes** exclusions.
@@ -82,6 +87,7 @@ The mount grid is built so that the spans between mounts form a palindrome aroun
 **Configuration → Export** downloads a `skadis-config-<width>x<height>.json` file containing:
 
 - printer bed size (Mini / Standard / XL) and max part width/height
+- printing progress
 - display unit and every wall section (size, requested size, mount rows, mount changes, paint); the top-level size fields describe the selected wall so older versions can still read the file
 - board width and height
 - horizontal mount spacing and number of vertical mount rows

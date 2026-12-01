@@ -113,6 +113,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-excl` | JSON `{x:[], y:[], p:["x,y"]}` mount exclusions |
 | `skadis-add` | JSON array of user-placed mount points `"x,y"` |
 | `skadis-unit` | `metric` / `imperial` (display + typed size inputs only) |
+| `skadis-print-progress` | JSON `{plateKey: ["not"|"sent"|"printed", …]}`, one entry per copy |
 | `skadis-walls` | JSON `{active, walls:[{wC,hC,rowsV,reqW,reqH,excl:{x,y,p},add,paint}]}` |
 | `skadis-conn` | connector mode `corner` / `all` |
 | `skadis-excl-sizes` | JSON array of `role|wCxhC` panel-size exclusions |
@@ -120,7 +121,7 @@ canvases use the active wall (`G.lay`, `G.pts`). Units only affect display (`fmt
 | `skadis-colors` | JSON `{palette:["#rrggbb"], selected, paint:{"role|x,y,wCxhC":"#rrggbb"}}` |
 
 Exported config (`exportConfig`, version 1) contains: `variant`,
-`maxPartWidthCells`, `maxPartHeightCells`, `unit`, `activeWall`, `walls[]`, `widthCells`,
+`maxPartWidthCells`, `maxPartHeightCells`, `printProgress`, `unit`, `activeWall`, `walls[]`, `widthCells`,
 `heightCells`, `gapH`, `verticalRows` (legacy `gapV`, `densityH`, `densityV`
 and `density` are accepted on import),
 `mountExclusions {columns, rows, points}`, `addedMountPoints`, `connectorMode`,
